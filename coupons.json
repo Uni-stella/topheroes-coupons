@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-01 19:58 KST",
+  "updatedAt": "2027-01-01 20:14 KST",
   "storeUrl": "https://store.topheroes.com/",
   "coupons": [
     {
@@ -73,14 +73,6 @@
       "expiryLabel": "~2027.01.03 (UTC+8 23:59)",
       "reward": "",
       "note": "12/22 신규 확인 · 한국시간 1/4 00:59 마감 · 공식 스토어(안 되면 인게임 시도)"
-    },
-    {
-      "code": "topheroes2026",
-      "type": "web",
-      "expiresAt": "",
-      "expiryLabel": "만료일 미공개",
-      "reward": "",
-      "note": "12/22 신규 확인 · 연말/신년 코드 (보상 미공개) · 공식 스토어(안 되면 인게임 시도)"
     }
   ]
 }
