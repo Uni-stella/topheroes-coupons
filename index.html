@@ -455,6 +455,15 @@
     padding: 13px 16px;
     border-radius: 12px;
   }
+  .bottom-disclaimer {
+    margin: 6px auto 0;
+    max-width: 532px;
+    font-size: 10.5px;
+    line-height: 1.35;
+    color: rgba(203, 213, 225, 0.72);
+    text-align: center;
+    word-break: keep-all;
+  }
   .toast {
     position: fixed;
     left: 50%;
@@ -810,6 +819,7 @@
 
   <div class="bottom-bar">
     <a class="bottom-link" id="store-bottom-link" href="https://store.topheroes.com/" target="_blank" rel="noopener" data-i18n="bottomLink">🌐 공식 스토어 로그인·입력 페이지 열기 →</a>
+    <p class="bottom-disclaimer" data-i18n="unofficialNotice">본 사이트는 비공식 팬 운영 쿠폰 정보 공유 페이지이며, 게임 운영사와 관련이 없습니다</p>
   </div>
 
   <div class="toast" id="toast"></div>
@@ -872,6 +882,7 @@ const I18N = {
     deleteBtn: "삭제",
     toastWeb: "{code} 복사됨 · 공식 스토어 열기",
     bottomLink: "🌐 공식 스토어 로그인·입력 페이지 열기 →",
+    unofficialNotice: "본 사이트는 비공식 팬 운영 쿠폰 정보 공유 페이지이며, 게임 운영사와 관련이 없습니다",
     useTipLabel: "💡 USE TIP",
     useTip1: "<strong>웹 입력이 안 될 때:</strong> 인게임 <code>[프로필 → 설정 → 선물 코드]</code>에서 직접 입력해 주세요.",
     useTip2: "<strong>사용·삭제 표시는 개인별 저장:</strong> 각자 기기(브라우저 <code>localStorage</code>)에 따로 저장되어 다른 사람 화면에는 영향이 없습니다.",
@@ -902,6 +913,7 @@ const I18N = {
     deleteBtn: "Delete",
     toastWeb: "{code} copied · Opening official store",
     bottomLink: "🌐 Open Official Store · Login & Redeem →",
+    unofficialNotice: "This is an unofficial fan-run coupon sharing page and is not affiliated with the game developer.",
     useTipLabel: "💡 USE TIP",
     useTip1: "<strong>If web redemption doesn't work:</strong> Enter the code in-game at <code>[Profile → Settings → Gift Code]</code>.",
     useTip2: "<strong>Used / Delete is personal:</strong> Saved only on your device (<code>localStorage</code>), so it never affects other visitors.",
