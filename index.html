@@ -514,9 +514,11 @@
     gap: 6px;
   }
   .game-id-input {
+    /* 13자리 게임 ID가 꽉 차는 폭까지만 키워 오른쪽 빈 여백 제거 (ch = 숫자 1칸 폭) */
     flex: 1 1 120px;
     min-width: 0;
-    width: 100%;
+    width: auto;
+    max-width: calc(13ch + 30px);
     background: rgba(255, 255, 255, 0.08);
     border: 1px solid var(--line);
     border-radius: 10px;
@@ -709,13 +711,11 @@
     backdrop-filter: none;
     box-shadow: none;
   }
+  /* Use Tip 펼침: 데스크톱에서도 안쪽 미니 스크롤 없이 팁 전체를 그대로 펼침 (목록만 줄어들어 스크롤) */
   html.force-desktop .use-tip[open] .use-tip-list {
-    max-height: 30vh;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    padding-right: 4px;
-    scrollbar-width: thin;
-    scrollbar-color: rgba(255,255,255,0.26) transparent;
+    max-height: none;
+    overflow: visible;
+    padding-right: 0;
   }
   html.force-desktop .list {
     order: 2;
@@ -894,13 +894,27 @@
     backdrop-filter: none;
   }
   html.force-mobile .tip-row { order: 2; flex: 0 0 auto; margin: 0 0 6px; }
-  /* USE TIP 펼침: 목록이 길어져도 시트 전체를 잡아먹지 않도록 자체 스크롤.
-     안쪽 맨 위의 내 게임 ID 칸이 더해진 만큼 높이를 줄여, 펼친 패널이 하단 고지 바 위에 들어오게 함 */
-  html.force-mobile .use-tip[open] .use-tip-list {
-    max-height: 20vh; /* svh 미지원 브라우저 폴백 */
-    max-height: clamp(28px, calc(46svh - 272px), 20vh);
+  /* USE TIP 펼침: 안쪽 미니 스크롤 없이 팁 전체를 한 번에 펼침.
+     펼친 동안에만 시트가 내용 높이에 맞춰 위로 잠시 넓어지고(닫히면 다시 54svh 고정),
+     카드 목록은 접어 두며, 하단 고지 바 높이(--bar-h)만큼 아래 여백을 비워 마지막 줄이 가리지 않게 함 */
+  html.force-mobile.tip-open .sheet {
+    top: auto;
+    height: auto;
+    max-height: calc(100vh - env(safe-area-inset-top) - 8px);
+    max-height: calc(100dvh - env(safe-area-inset-top) - 8px);
     overflow-y: auto;
     overscroll-behavior: contain;
+    padding-bottom: calc(var(--bar-h, 56px) + 6px);
+  }
+  html.force-mobile.tip-open .sheet .list {
+    flex: 0 0 0;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+  html.force-mobile .use-tip[open] .use-tip-list {
+    max-height: none;
+    overflow: visible;
   }
   /* 카드 목록이 유일한 스크롤 영역: 한 장씩 스냅 */
   html.force-mobile .list {
@@ -969,7 +983,7 @@
     .toggle-lbl { gap: 4px; }
     .view-mode-btn { min-height: 26px; padding: 3px 8px; font-size: 11px; }
     /* 280px 커버: 입력칸은 한 줄 전체, 버튼 두 개는 다음 줄에 나란히 */
-    .game-id-input { flex-basis: 100%; }
+    .game-id-input { flex-basis: 100%; max-width: none; }
     .game-id-btn { padding: 0 9px; font-size: 11.5px; }
   }
 
@@ -1034,7 +1048,7 @@
           <div class="game-id-row">
             <input type="text" id="gameIdInput" class="game-id-input" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40" enterkeyhint="done" placeholder="게임 ID 입력" aria-label="내 게임 ID" data-i18n-placeholder="gameIdPlaceholder" data-i18n-aria-label="gameIdInputAria" />
             <button type="button" class="game-id-btn" id="gameIdSaveBtn" onclick="saveGameId()" data-i18n="gameIdSave">저장</button>
-            <a class="game-id-btn primary" id="gameIdCopyBtn" href="https://store.topheroes.com/" target="_blank" rel="noopener noreferrer" onclick="copyGameIdAndOpen(event, this)" data-i18n="gameIdCopy">ID 복사</a>
+            <a class="game-id-btn primary" id="gameIdCopyBtn" href="https://store.topheroes.com/" target="_blank" rel="noopener noreferrer" onclick="copyGameIdAndOpen(event, this)" data-i18n="gameIdCopy">탭 · 복사+스토어 →</a>
           </div>
           <p class="game-id-note" data-i18n="gameIdNote">내 기기에만 저장돼요 (외부 전송 없음)</p>
         </div>
@@ -1167,7 +1181,7 @@ const I18N = {
     gameIdPlaceholder: "게임 ID 입력",
     gameIdInputAria: "내 게임 ID",
     gameIdSave: "저장",
-    gameIdCopy: "ID 복사",
+    gameIdCopy: "탭 · 복사+스토어 →",
     gameIdNote: "내 기기에만 저장돼요 (외부 전송 없음)",
     gameIdSaved: "게임 ID 저장됨",
     gameIdCleared: "저장된 ID 삭제됨",
@@ -1215,7 +1229,7 @@ const I18N = {
     gameIdPlaceholder: "Enter game ID",
     gameIdInputAria: "My game ID",
     gameIdSave: "Save",
-    gameIdCopy: "Copy ID",
+    gameIdCopy: "Tap · Copy + Store →",
     gameIdNote: "Saved on this device only (never uploaded)",
     gameIdSaved: "Game ID saved",
     gameIdCleared: "Saved ID cleared",
@@ -1618,10 +1632,32 @@ function render() {
   }).join("");
 }
 
+// 하단 고지 바의 실제 높이를 CSS 변수(--bar-h)로 알려, Use Tip 펼침 시트가 마지막 줄을 가리지 않게 함
+function updateBottomBarHeight() {
+  const bar = document.querySelector(".bottom-bar");
+  if (!bar) return;
+  document.documentElement.style.setProperty("--bar-h", bar.offsetHeight + "px");
+}
+
+// Use Tip 펼침 상태를 html.tip-open 클래스로 동기화 (부모 .sheet 확장용)
+function syncTipOpen() {
+  const d = document.getElementById("use-tip");
+  document.documentElement.classList.toggle("tip-open", !!(d && d.open));
+}
+
 async function init() {
   syncViewMode();
   applyI18n();
   loadGameIdInput();
+  const useTipEl = document.getElementById("use-tip");
+  if (useTipEl) useTipEl.addEventListener("toggle", syncTipOpen);
+  syncTipOpen();
+  updateBottomBarHeight();
+  window.addEventListener("resize", updateBottomBarHeight);
+  const bottomBar = document.querySelector(".bottom-bar");
+  if (bottomBar && window.ResizeObserver) {
+    try { new ResizeObserver(updateBottomBarHeight).observe(bottomBar); } catch (e) {}
+  }
   const copyBtnEarly = document.getElementById("gameIdCopyBtn");
   if (copyBtnEarly) copyBtnEarly.href = STORE_URL;
   const gidInput = document.getElementById("gameIdInput");
