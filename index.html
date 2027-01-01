@@ -845,8 +845,8 @@
             <span data-i18n="hideExpired">만료 숨기기</span>
           </label>
           <label class="toggle-lbl">
-            <input type="checkbox" id="hideUsed" onchange="render()" />
-            <span data-i18n="hideUsed">사용 숨기기</span>
+            <input type="checkbox" id="hideUsed" checked onchange="render()" />
+            <span data-i18n="hideUsed">사용/숨기기</span>
           </label>
           <button type="button" class="restore-btn" id="restoreAllBtn" onclick="restoreAllDeleted()" style="display:none;">복구 (0)</button>
         </div>
@@ -959,7 +959,7 @@ const I18N = {
     loadError: "쿠폰 데이터를 불러오지 못했어요.",
     tipBar: "<strong>🌐 웹쿠폰 전용:</strong> 코드 박스를 한 번 탭하면 <strong>자동 복사 + 공식 스토어 열기</strong>가 돼요.",
     hideExpired: "만료 숨기기",
-    hideUsed: "사용 숨기기",
+    hideUsed: "사용/숨기기",
     restore: "복구 ({n})",
     shownCount: "표시 중 {n}개",
     empty: "표시할 쿠폰이 없어요. 위 필터를 풀어 보세요.",
@@ -992,7 +992,7 @@ const I18N = {
     loadError: "Couldn't load coupon data.",
     tipBar: "<strong>🌐 Web coupons only:</strong> Tap a code box once to <strong>copy it and open the official store</strong>.",
     hideExpired: "Hide expired",
-    hideUsed: "Hide used",
+    hideUsed: "Used/Hide",
     restore: "Restore ({n})",
     shownCount: "Showing {n}",
     empty: "No coupons to show. Try clearing the filters above.",
@@ -1245,7 +1245,7 @@ function render() {
     return true;
   });
 
-  filtered.sort((a, b) => Number(isExpired(a)) - Number(isExpired(b)));
+  filtered.sort((a, b) => (Number(isExpired(a)) - Number(isExpired(b))) || (Number(!!used[a.code]) - Number(!!used[b.code])));
   document.getElementById("shown-count").textContent = fmt("shownCount", { n: filtered.length });
 
   const listEl = document.getElementById("list");
