@@ -19,13 +19,13 @@
 (function () {
   var saved = null;
   try { saved = localStorage.getItem("th_view_mode"); } catch (e) {}
-  var small = window.matchMedia ? window.matchMedia("(max-width: 859px)").matches : window.innerWidth < 860;
-  var screenW = (window.screen && window.screen.width) || 0;
-  var narrow = small || (screenW > 0 && screenW < 860);
-  var mode = (saved === "mobile" || saved === "desktop") ? saved : (narrow ? "mobile" : "desktop");
+  // 실제 브라우저 뷰포트 폭 기준 자동 판정 (screen.width는 폴더블 접기/펼치기·회전 시 어긋날 수 있어 제외)
+  var narrowViewport = window.matchMedia ? window.matchMedia("(max-width: 859px)").matches : window.innerWidth < 860;
+  var mode = (saved === "mobile" || saved === "desktop") ? saved : (narrowViewport ? "mobile" : "desktop");
   var html = document.documentElement;
   html.classList.add(mode === "mobile" ? "force-mobile" : "force-desktop");
-  if (mode === "desktop" && narrow) {
+  html.dataset.viewOrigin = (saved === "mobile" || saved === "desktop") ? "manual" : "auto";
+  if (saved === "desktop" && narrowViewport) {
     var meta = document.querySelector('meta[name="viewport"]');
     if (meta) meta.setAttribute("content", "width=1280, user-scalable=yes");
     html.classList.add("pc-viewport");
@@ -1221,18 +1221,18 @@ const I18N = {
     loadError: "Couldn't load coupon data.",
     tipBar: "<strong>🌐 Web coupons only:</strong> Tap a code box once to <strong>copy it and open the official store</strong>.",
     hideExpired: "Hide expired",
-    hideUsed: "Used/Hide",
+    hideUsed: "Hide used",
     restore: "Restore ({n})",
     shownCount: "Showing {n}",
     empty: "No coupons to show. Try clearing the filters above.",
     typeWeb: "🌐 Web",
     expiredWith: "Expired ({x})",
-    endsToday: "Ends today",
-    expiryUnknown: "No expiry listed",
+    endsToday: "Expires today",
+    expiryUnknown: "Expiry unknown",
     tapOpenExpired: "Expired · Open →",
     tapOpen: "Tap · Copy + Store →",
     useBtn: "Use",
-    usedBtn: "Used ✓",
+    usedBtn: "Used",
     deleteBtn: "Delete",
     toastWeb: "{code} copied · Opening official store",
     toastWebFail: "{code} · Copy failed. Press and hold the code to copy it",
@@ -1303,11 +1303,10 @@ function getViewOverride() {
   } catch (e) { return null; }
 }
 
-// 좁은 기기(폰)인지 판단. 폰에서 PC뷰(width=1280)가 걸려 innerWidth가 1280이 되어도
-// screen.width(<860)로 원래 좁은 기기임을 계속 알아본다.
+// 실제 브라우저 뷰포트 폭 기준 (<860px) 판정.
+// screen.width는 폴더블 접기/펼치기·회전 시 실제 창 폭과 다를 수 있어 자동 판정에서 쓰지 않는다.
 function isNarrowView() {
-  const screenW = (window.screen && window.screen.width) || 0;
-  return window.innerWidth < 860 || (screenW > 0 && screenW < 860);
+  return window.matchMedia ? window.matchMedia("(max-width: 859px)").matches : window.innerWidth < 860;
 }
 
 function autoViewMode() {
@@ -1325,29 +1324,40 @@ function applyViewport(pc) {
   document.documentElement.classList.toggle("pc-viewport", !!pc);
 }
 
-function applyViewMode(mode) {
+function applyViewMode(mode, opts) {
   const html = document.documentElement;
-  // 좁은 기기에서의 데스크톱 보기만 width=1280 PC뷰로 축소 표시 (넓은 실제 PC는 device-width 그대로)
-  const pc = mode !== "mobile" && isNarrowView();
+  const isManual = !!(opts && opts.manual);
+  // 좁은 실제 뷰포트에서 수동으로 데스크톱을 선택할 때만 width=1280 PC뷰 적용
+  const alreadyPc = html.classList.contains("pc-viewport");
+  const pc = isManual && mode === "desktop" && (alreadyPc || isNarrowView());
   applyViewport(pc);
   html.classList.toggle("force-mobile", mode === "mobile");
   html.classList.toggle("force-desktop", mode !== "mobile");
+  html.dataset.viewOrigin = isManual ? "manual" : "auto";
   updateViewModeBtn();
 }
 
 function syncViewMode() {
-  applyViewMode(getViewOverride() || autoViewMode());
+  const override = getViewOverride();
+  if (override) {
+    applyViewMode(override, { manual: true });
+  } else {
+    applyViewMode(autoViewMode(), { manual: false });
+  }
 }
 
 function setViewMode(mode) {
   if (mode !== "mobile" && mode !== "desktop") return;
-  // 뷰포트를 바꾸기 전에 자동 모드를 먼저 판별해 저장 여부를 정한다
-  const auto = autoViewMode();
-  applyViewMode(mode);
+  const html = document.documentElement;
+  const wasPc = html.classList.contains("pc-viewport");
+  // PC뷰(width=1280)가 켜져 있었다면 원래 좁은 화면이므로 자동 모드는 mobile
+  const auto = wasPc ? "mobile" : autoViewMode();
+  const saveOverride = mode !== auto;
   try {
-    if (mode === auto) localStorage.removeItem(VIEW_KEY);
-    else localStorage.setItem(VIEW_KEY, mode);
+    if (saveOverride) localStorage.setItem(VIEW_KEY, mode);
+    else localStorage.removeItem(VIEW_KEY);
   } catch (e) {}
+  applyViewMode(mode, { manual: saveOverride });
 }
 
 function toggleViewMode() {
@@ -1366,11 +1376,12 @@ function updateViewModeBtn() {
 }
 
 function onViewportChange() {
-  // 강제 모드가 저장돼 있으면 뷰포트가 바뀌어도 그대로 유지
+  // 수동 강제 모드가 저장돼 있으면 뷰포트 변화(특히 width=1280 가상 뷰포트)로 덮어쓰지 않음
   if (getViewOverride()) return;
-  // 좁은 기기에 PC뷰(width=1280)가 적용되며 생긴 폭 변화는 자동 모드 전환 대상이 아님
-  if (isNarrowView() && document.documentElement.classList.contains("pc-viewport")) return;
-  applyViewMode(autoViewMode());
+  if (document.documentElement.classList.contains("pc-viewport")) {
+    applyViewport(false);
+  }
+  applyViewMode(autoViewMode(), { manual: false });
 }
 
 // Always use the universal store root so the store auto-detects language/region.
@@ -1603,6 +1614,16 @@ function toggleUsed(code) {
   render();
 }
 
+function formatExpiryLabel(raw) {
+  const s = String(raw || "").trim();
+  if (!s) return t("expiryUnknown");
+  if (LANG === "ko") return s;
+  return s
+    .replace(/만료일 미공개/g, t("expiryUnknown"))
+    .replace(/오늘 마감/g, t("endsToday"))
+    .replace(/기간 종료/g, "Expired");
+}
+
 function render() {
   const used = loadUsed();
   const hideUsed = document.getElementById("hideUsed").checked;
@@ -1641,15 +1662,15 @@ function render() {
 
     let expBadge = "";
     if (expired) {
-      expBadge = `<span class="badge dead">${fmt("expiredWith", { x: escapeHtml(c.expiryLabel || c.expiresAt) })}</span>`;
+      expBadge = `<span class="badge dead">${fmt("expiredWith", { x: escapeHtml(formatExpiryLabel(c.expiryLabel || c.expiresAt)) })}</span>`;
     } else {
       const d = daysLeft(c.expiresAt);
       if (d === 0) {
         expBadge = `<span class="badge dday">${t("endsToday")}</span>`;
       } else if (d !== null && d <= 5) {
-        expBadge = `<span class="badge dday">D-${d} (${escapeHtml(c.expiryLabel || t("expiryUnknown"))})</span>`;
+        expBadge = `<span class="badge dday">D-${d} (${escapeHtml(formatExpiryLabel(c.expiryLabel))})</span>`;
       } else {
-        expBadge = `<span class="badge exp">${escapeHtml(c.expiryLabel || t("expiryUnknown"))}</span>`;
+        expBadge = `<span class="badge exp">${escapeHtml(formatExpiryLabel(c.expiryLabel))}</span>`;
       }
     }
 
@@ -1697,7 +1718,16 @@ async function init() {
   if (useTipEl) useTipEl.addEventListener("toggle", syncTipOpen);
   syncTipOpen();
   updateBottomBarHeight();
-  window.addEventListener("resize", updateBottomBarHeight);
+  window.addEventListener("resize", () => {
+    updateBottomBarHeight();
+    onViewportChange();
+  });
+  window.addEventListener("orientationchange", () => {
+    setTimeout(() => {
+      updateBottomBarHeight();
+      onViewportChange();
+    }, 80);
+  });
   const bottomBar = document.querySelector(".bottom-bar");
   if (bottomBar && window.ResizeObserver) {
     try { new ResizeObserver(updateBottomBarHeight).observe(bottomBar); } catch (e) {}
