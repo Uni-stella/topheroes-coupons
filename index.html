@@ -463,21 +463,6 @@
   .view-mode-btn:hover { background: rgba(99, 102, 241, 0.46); }
   .view-mode-btn:active { background: rgba(99, 102, 241, 0.6); }
   .view-mode-btn:focus-visible { outline: 2px solid var(--web); outline-offset: 2px; }
-  /* 폰에서 데스크톱 보기(width=1280 축소 PC뷰)일 때: 축소 배율에서도 또렷하게 보이고 누르기 쉽도록 전환 버튼 확대 */
-  @media (min-width: 860px) {
-    html.pc-viewport.force-desktop .view-mode-btn {
-      min-height: 76px;
-      padding: 16px 26px;
-      font-size: 32px;
-      border-width: 2px;
-      border-color: #fcd34d;
-      background: rgba(245, 158, 11, 0.92);
-      color: #1c1200;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
-    }
-    html.pc-viewport.force-desktop .view-mode-btn:hover { background: rgba(245, 158, 11, 1); }
-    html.pc-viewport.force-desktop .view-mode-btn:active { background: #fbbf24; }
-  }
   .use-tip .chev {
     color: var(--muted);
     font-size: 12px;
