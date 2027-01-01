@@ -24,5 +24,6 @@
 | `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` | PWA 홈 화면 아이콘 설정 |
 
 ## 참고
+- 화면 하단 바에는 비공식 팬 페이지 안내 문구(`본 사이트는 비공식 팬 운영 쿠폰 정보 공유 페이지이며, 게임 운영사와 관련이 없습니다`)가 표시되며 `KR | EN` 전환에 따라 함께 바뀝니다.
 - 공식 스토어(`https://store.topheroes.com/`)는 보안 정책(`x-frame-options: DENY`, `frame-ancestors 'none'`) 때문에 iframe 안에 넣을 수 없습니다. 그래서 페이지 안에 로그인 창을 끼워 넣지 않고, 코드 박스를 탭하면 **복사 + 새 탭으로 공식 스토어 열기**가 한 번에 동작합니다.
 - 쿠폰 목록은 `coupons.json`만 고치면 바뀝니다. `index.html`이 `./coupons.json`을 읽어 화면에 그립니다.
