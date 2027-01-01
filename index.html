@@ -91,6 +91,14 @@
     flex-wrap: wrap;
     gap: 8px 10px;
   }
+  /* 제목 + 바로 옆 공식 스토어 알약 배지 */
+  .title-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    flex-wrap: nowrap;
+  }
   .title {
     margin: 0;
     font-size: 20px;
@@ -99,24 +107,37 @@
     min-width: 0;
     color: #fff;
     text-shadow: 0 2px 12px rgba(4, 8, 20, 0.6);
+    white-space: nowrap;
   }
-  /* 상단 제목 자체가 공식 스토어로 이동하는 링크 */
-  .title-link {
+  /* 제목 옆 공식 스토어 링크 (작고 또렷한 알약 배지) */
+  .store-pill {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    color: inherit;
-    text-decoration: none;
-    min-height: 32px;
-    border-radius: 8px;
-  }
-  .title-link:active { opacity: 0.78; }
-  .title-link .ext-ico {
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.1px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid rgba(125, 211, 252, 0.55);
+    background: rgba(56, 189, 248, 0.14);
+    color: #bae6fd;
+    white-space: nowrap;
     flex-shrink: 0;
-    width: 13px;
-    height: 13px;
-    margin-top: 2px;
-    opacity: 0.62;
+    text-decoration: none;
+    text-shadow: none;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .store-pill:hover {
+    background: rgba(56, 189, 248, 0.28);
+    border-color: rgba(125, 211, 252, 0.9);
+    color: #e0f2fe;
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+  }
+  .store-pill:active {
+    background: rgba(56, 189, 248, 0.4);
+    color: #f0f9ff;
   }
   .lang-toggle {
     display: inline-flex;
@@ -661,6 +682,12 @@
   @media (min-width: 860px) and (max-width: 1149px) {
     :root { --col-w: min(460px, 40vw); }
     .bg-layer { background-size: auto 100%; background-position: left center; }
+    /* 40vw 슬림 컬럼(884px에서 약 317px)에서도 제목+배지+KR|EN이 한 줄에 들어가도록 컴팩트 조정 */
+    .header-top { gap: 6px 8px; }
+    .title-row { gap: 6px; }
+    .title { font-size: 17px; }
+    .store-pill { font-size: 10px; padding: 2px 7px; }
+    .lang-btn { padding: 6px 9px; }
   }
 
   /* ---------- 모바일/폴드(<860px): 52vh 바텀시트 + 고정 상단 헤더 ---------- */
@@ -691,6 +718,12 @@
       border-bottom: 1px solid rgba(255,255,255,0.08);
     }
     .header .subtitle { font-size: 11.5px; margin-top: 3px; }
+    /* 모바일 헤더 한 줄 정렬: 제목+배지+KR|EN */
+    .header-top { gap: 6px 8px; }
+    .title-row { gap: 6px; }
+    .title { font-size: 19px; }
+    .store-pill { font-size: 10.5px; padding: 3px 7px; }
+    .lang-btn { padding: 6px 8px; }
     .sheet {
       display: flex;
       flex-direction: column;
@@ -745,6 +778,13 @@
     }
   }
 
+  /* ---------- 초좁은 폭(≤359px, 폴드 커버 스크린 280 등): 제목 옆 배지가 넘치지 않게 ---------- */
+  @media (max-width: 359px) {
+    .title-row { flex-wrap: wrap; row-gap: 4px; }
+    .title { font-size: 18px; }
+    .store-pill { font-size: 10px; padding: 2px 8px; }
+  }
+
   /* blur 미지원(구형 안드로이드·중국산 웹뷰) 시 헤더/하단바를 더 불투명하게 */
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     @media (max-width: 859px) {
@@ -761,7 +801,10 @@
   <div class="wrap">
     <div class="header">
       <div class="header-top">
-        <h1 class="title"><a class="title-link" id="store-title-link" href="https://store.topheroes.com/" target="_blank" rel="noopener" title="탑히어로즈 공식 스토어"><span data-i18n="title">🎮 탑히어로즈 쿠폰</span><svg class="ext-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M9 7h8v8"/></svg></a></h1>
+        <div class="title-row">
+          <h1 class="title" data-i18n="title">🎮 탑히어로즈 쿠폰</h1>
+          <a class="store-pill" id="store-badge-link" href="https://store.topheroes.com/" target="_blank" rel="noopener" data-i18n="storeBadge" data-i18n-title="storeBadgeTitle">공식 스토어 ↗</a>
+        </div>
         <div class="lang-toggle" role="group" aria-label="Language">
           <button type="button" class="lang-btn active" id="lang-ko" data-lang="ko" onclick="setLang('ko')" aria-pressed="true">KR</button>
           <button type="button" class="lang-btn" id="lang-en" data-lang="en" onclick="setLang('en')" aria-pressed="false">EN</button>
@@ -890,6 +933,8 @@ const I18N = {
   ko: {
     pageTitle: "탑히어로즈 쿠폰",
     title: "🎮 탑히어로즈 쿠폰",
+    storeBadge: "공식 스토어 ↗",
+    storeBadgeTitle: "탑히어로즈 공식 스토어 열기 (새 탭)",
     loading: "불러오는 중...",
     checking: "확인 중",
     updatedAt: "최근 업데이트: {date} · 코드 탭 → 복사",
@@ -921,6 +966,8 @@ const I18N = {
   en: {
     pageTitle: "Top Heroes Coupons",
     title: "🎮 Top Heroes Coupons",
+    storeBadge: "Store ↗",
+    storeBadgeTitle: "Open the Top Heroes official store (new tab)",
     loading: "Loading...",
     checking: "checking…",
     updatedAt: "Updated: {date} · Tap a code to copy",
@@ -1002,6 +1049,9 @@ function applyI18n() {
   if (appleTitle) appleTitle.setAttribute("content", t("pageTitle"));
   document.querySelectorAll("[data-i18n]").forEach(el => {
     el.textContent = t(el.getAttribute("data-i18n"));
+  });
+  document.querySelectorAll("[data-i18n-title]").forEach(el => {
+    el.setAttribute("title", t(el.getAttribute("data-i18n-title")));
   });
   document.querySelectorAll("[data-i18n-html]").forEach(el => {
     el.innerHTML = t(el.getAttribute("data-i18n-html"));
