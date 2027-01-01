@@ -794,6 +794,11 @@
     html.force-desktop .title { font-size: 16.5px; }
     html.force-desktop .store-pill { font-size: 10px; padding: 2px 7px; }
     html.force-desktop .lang-btn { padding: 6px 9px; }
+    /* 슬림 컬럼에서도 필터 행(표시 중 + 두 토글 + 전환 버튼)이 한 줄에 들어가게 컴팩트 조정 */
+    html.force-desktop .controls { gap: 6px; font-size: 11.5px; }
+    html.force-desktop .toggles { gap: 6px; }
+    html.force-desktop .toggle-lbl { gap: 4px; }
+    html.force-desktop .view-mode-btn { min-height: 26px; padding: 3px 8px; font-size: 11px; }
   }
   /* 강제 데스크톱을 좁은 화면(390 등)에서 켰을 때: 슬림 컬럼(72vw) + 좌측 캐릭터 노출 + 컴팩트 헤더 */
   @media (max-width: 859px) {
