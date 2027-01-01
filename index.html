@@ -217,17 +217,19 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 8px;
+    gap: 6px 8px;
     flex-wrap: wrap;
     font-size: 12px;
     color: #d3ddf1;
     padding: 0 2px;
   }
+  #shown-count { white-space: nowrap; }
   .toggles {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     flex-wrap: wrap;
+    margin-left: auto;
   }
   .toggle-lbl {
     display: inline-flex;
@@ -394,7 +396,7 @@
     -webkit-backdrop-filter: var(--glass-blur);
     backdrop-filter: var(--glass-blur);
   }
-  /* Use Tip 행: 안내 펼침(<details class="use-tip">)과 화면 모드 전환 버튼을 한 줄에 */
+  /* Use Tip 행: 안내 펼침(<details class="use-tip">) */
   .tip-row {
     position: relative;
     margin-top: 14px;
@@ -419,7 +421,7 @@
     justify-content: space-between;
     gap: 8px;
     cursor: pointer;
-    padding: 12px 96px 12px 0; /* 우측 전환 버튼 자리 확보 */
+    padding: 12px 0;
     min-height: 44px;
     font-size: 13px;
     font-weight: 800;
@@ -430,23 +432,19 @@
   .use-tip summary > span:first-child { min-width: 0; overflow-wrap: anywhere; }
   .use-tip summary .chev { flex-shrink: 0; }
   .use-tip summary::-webkit-details-marker { display: none; }
-  /* 데스크톱↔모바일 보기 전환 버튼: 지금과 반대 모드만 표시 */
+  /* 데스크톱↔모바일 보기 전환 버튼: 지금과 반대 모드만 표시 (필터 행의 사용/숨기기 오른쪽) */
   .view-mode-btn {
-    position: absolute;
-    top: 7px;
-    right: 10px;
-    z-index: 2;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 30px;
-    padding: 4px 11px;
+    min-height: 28px;
+    padding: 4px 10px;
     border-radius: 999px;
     border: 1px solid var(--tap-border);
     background: var(--tap);
     color: #eef3ff;
     font-family: inherit;
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 800;
     line-height: 1.1;
     letter-spacing: -0.1px;
@@ -958,9 +956,13 @@
     .title-row { flex-wrap: wrap; row-gap: 4px; }
     .title { font-size: 18px; }
     .store-pill { font-size: 10px; padding: 2px 8px; }
-    /* Use Tip 행: 버튼을 살짝 줄여 280px에서도 한 줄 유지 */
-    .use-tip summary { padding-right: 82px; font-size: 12.5px; }
-    .view-mode-btn { top: 8px; right: 8px; min-height: 28px; padding: 4px 9px; font-size: 11.5px; }
+    /* Use Tip 행: 요약 한 줄 */
+    .use-tip summary { font-size: 12.5px; }
+    /* 필터 행: 280px에서도 넘치지 않게 컴팩트하게 */
+    .controls { gap: 6px; font-size: 11.5px; }
+    .toggles { gap: 6px; }
+    .toggle-lbl { gap: 4px; }
+    .view-mode-btn { min-height: 26px; padding: 3px 8px; font-size: 11px; }
     /* 280px 커버: 입력칸은 한 줄 전체, 버튼 두 개는 다음 줄에 나란히 */
     .game-id-input { flex-basis: 100%; }
     .game-id-btn { padding: 0 9px; font-size: 11.5px; }
@@ -1010,6 +1012,7 @@
             <span data-i18n="hideUsed">사용/숨기기</span>
           </label>
           <button type="button" class="restore-btn" id="restoreAllBtn" onclick="restoreAllDeleted()" style="display:none;">복구 (0)</button>
+          <button type="button" class="view-mode-btn" id="viewModeBtn" onclick="toggleViewMode()" aria-label="모바일 화면으로 전환">모바일</button>
         </div>
       </div>
     </div>
@@ -1037,7 +1040,6 @@
           <li data-i18n-html="useTip3">사용하던 브라우저에서 계속 접속해야 사용 체크 기록이 유지돼요.</li>
         </ul>
       </details>
-      <button type="button" class="view-mode-btn" id="viewModeBtn" onclick="toggleViewMode()" aria-label="모바일 화면으로 전환">모바일</button>
     </div>
     </div>
   </div>
