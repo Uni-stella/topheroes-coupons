@@ -887,9 +887,11 @@
     backdrop-filter: none;
   }
   html.force-mobile .tip-row { order: 2; flex: 0 0 auto; margin: 0 0 6px; }
-  /* USE TIP 펼침: 목록이 길어져도 시트 전체를 잡아먹지 않도록 자체 스크롤 */
+  /* USE TIP 펼침: 목록이 길어져도 시트 전체를 잡아먹지 않도록 자체 스크롤.
+     안쪽 맨 위의 내 게임 ID 칸이 더해진 만큼 높이를 줄여, 펼친 패널이 하단 고지 바 위에 들어오게 함 */
   html.force-mobile .use-tip[open] .use-tip-list {
-    max-height: 20vh;
+    max-height: 20vh; /* svh 미지원 브라우저 폴백 */
+    max-height: clamp(28px, calc(46svh - 262px), 20vh);
     overflow-y: auto;
     overscroll-behavior: contain;
   }
