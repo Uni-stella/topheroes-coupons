@@ -503,6 +503,78 @@
     color: #eef3ff;
     white-space: nowrap;
   }
+  /* 내 게임 ID 저장·복사: Use Tip 펼침 안쪽 맨 위, 기기 localStorage 전용 */
+  .game-id-box {
+    padding: 2px 0 10px;
+    margin-bottom: 9px;
+    border-bottom: 1px dashed var(--line);
+  }
+  .game-id-row {
+    display: flex;
+    align-items: stretch;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .game-id-input {
+    flex: 1 1 120px;
+    min-width: 0;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 7px 10px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    color: var(--ink);
+    min-height: 36px;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .game-id-input::placeholder { color: #93a1c0; font-weight: 600; letter-spacing: 0; }
+  .game-id-input:focus {
+    outline: none;
+    border-color: var(--tap-border);
+    background: rgba(255, 255, 255, 0.12);
+  }
+  .game-id-btn {
+    flex: 0 0 auto;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.1);
+    color: #e5ecff;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.1;
+    padding: 0 10px;
+    min-height: 36px;
+    border-radius: 10px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .game-id-btn.primary {
+    border-color: var(--tap-border);
+    background: var(--tap);
+    color: #eef3ff;
+  }
+  .game-id-btn:hover { background: rgba(99, 102, 241, 0.34); }
+  .game-id-btn:active { background: rgba(99, 102, 241, 0.5); }
+  .game-id-btn:focus-visible { outline: 2px solid var(--web); outline-offset: 2px; }
+  .game-id-note {
+    margin: 6px 0 0;
+    font-size: 10.5px;
+    line-height: 1.4;
+    color: rgba(185, 197, 221, 0.82);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  /* iOS에서 입력 시 화면 확대 방지(16px) */
+  @media (max-width: 859px) {
+    .game-id-input { font-size: 16px; }
+  }
+  html.force-mobile .game-id-input { font-size: 16px; }
   .bottom-bar {
     position: fixed;
     left: 0;
@@ -883,6 +955,8 @@
     /* Use Tip 행: 버튼을 살짝 줄여 280px에서도 한 줄 유지 */
     .use-tip summary { padding-right: 82px; font-size: 12.5px; }
     .view-mode-btn { top: 8px; right: 8px; min-height: 28px; padding: 4px 9px; font-size: 11.5px; }
+    /* 280px 커버: 입력칸은 한 줄 전체, 버튼 두 개는 다음 줄에 나란히 */
+    .game-id-btn { padding: 0 9px; font-size: 11.5px; }
   }
 
   /* blur 미지원(구형 안드로이드·중국산 웹뷰) 시 헤더/하단바를 더 불투명하게 */
@@ -941,6 +1015,14 @@
           <span data-i18n="useTipLabel">💡 Use Tip</span>
           <span class="chev" aria-hidden="true">▾</span>
         </summary>
+        <div class="game-id-box" id="gameIdBox">
+          <div class="game-id-row">
+            <input type="text" id="gameIdInput" class="game-id-input" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40" enterkeyhint="done" placeholder="게임 ID 입력" aria-label="내 게임 ID" data-i18n-placeholder="gameIdPlaceholder" data-i18n-aria-label="gameIdInputAria" />
+            <button type="button" class="game-id-btn" id="gameIdSaveBtn" onclick="saveGameId()" data-i18n="gameIdSave">저장</button>
+            <button type="button" class="game-id-btn primary" id="gameIdCopyBtn" onclick="copyGameId()" data-i18n="gameIdCopy">ID 복사</button>
+          </div>
+          <p class="game-id-note" data-i18n="gameIdNote">내 기기에만 저장돼요 (외부·깃허브 전송 없음)</p>
+        </div>
         <ul class="use-tip-list">
           <li class="tip-mobile-only" data-i18n-html="tipBar"><strong>🌐 웹쿠폰 전용:</strong> 코드 박스를 한 번 탭하면 <strong>자동 복사 + 공식 스토어 열기</strong>가 돼요.</li>
           <li data-i18n-html="useTip1"><strong>웹 입력이 안 될 때:</strong> 인게임 <code>[프로필 → 설정 → 선물 코드]</code>에서 직접 입력해 주세요.</li>
@@ -966,6 +1048,7 @@ const DEL_PREFIX = "th_del_";
 const LANG_KEY = "th_lang";
 const BG_KEY = "th_bg_idx";
 const VIEW_KEY = "th_view_mode"; // "mobile" | "desktop" (미저장 = 뷰포트 자동)
+const GAME_ID_KEY = "th_game_id"; // 내 게임 ID (기기 localStorage 전용, 외부 전송 없음)
 // 폴백용 기본 배경 (manifest.json을 못 읽었을 때만 사용)
 const BG_IMAGES = [
   "./assets/bg/bg-1.webp",
@@ -1066,7 +1149,18 @@ const I18N = {
     viewToMobile: "모바일 화면으로 전환",
     useTip1: "<strong>웹 입력이 안 될 때:</strong> 인게임 <code>[프로필 → 설정 → 선물 코드]</code>에서 직접 입력해 주세요.",
     useTip2: "<strong>사용·삭제 표시는 개인별 저장:</strong> 각자 기기(브라우저 <code>localStorage</code>)에 따로 저장되어 다른 사람 화면에는 영향이 없습니다.",
-    useTip3: "사용하던 브라우저에서 계속 접속해야 사용 체크 기록이 유지돼요."
+    useTip3: "사용하던 브라우저에서 계속 접속해야 사용 체크 기록이 유지돼요.",
+    gameIdPlaceholder: "게임 ID 입력",
+    gameIdInputAria: "내 게임 ID",
+    gameIdSave: "저장",
+    gameIdCopy: "ID 복사",
+    gameIdNote: "내 기기에만 저장돼요 (외부·깃허브 전송 없음)",
+    gameIdSaved: "게임 ID 저장됨",
+    gameIdCleared: "저장된 ID 삭제됨",
+    gameIdCopied: "게임 ID 복사됨",
+    gameIdEmpty: "먼저 게임 ID를 입력해 주세요",
+    gameIdCopyFail: "복사가 안 됐어요. ID를 길게 눌러 복사해 주세요",
+    gameIdSaveFail: "저장하지 못했어요 (브라우저 저장소가 막혀 있어요)"
   },
   en: {
     pageTitle: "Top Heroes Coupons",
@@ -1102,7 +1196,18 @@ const I18N = {
     viewToMobile: "Switch to mobile view",
     useTip1: "<strong>If web redemption doesn't work:</strong> Enter the code in-game at <code>[Profile → Settings → Gift Code]</code>.",
     useTip2: "<strong>Used / Delete is personal:</strong> Saved only on your device (<code>localStorage</code>), so it never affects other visitors.",
-    useTip3: "Keep opening from the same browser to keep your used marks."
+    useTip3: "Keep opening from the same browser to keep your used marks.",
+    gameIdPlaceholder: "Enter game ID",
+    gameIdInputAria: "My game ID",
+    gameIdSave: "Save",
+    gameIdCopy: "Copy ID",
+    gameIdNote: "Saved on this device only (never uploaded)",
+    gameIdSaved: "Game ID saved",
+    gameIdCleared: "Saved ID cleared",
+    gameIdCopied: "Game ID copied",
+    gameIdEmpty: "Enter your game ID first",
+    gameIdCopyFail: "Copy failed. Press and hold the ID to copy it",
+    gameIdSaveFail: "Couldn't save (browser storage is blocked)"
   }
 };
 
@@ -1225,6 +1330,12 @@ function applyI18n() {
   document.querySelectorAll("[data-i18n-html]").forEach(el => {
     el.innerHTML = t(el.getAttribute("data-i18n-html"));
   });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+    el.setAttribute("placeholder", t(el.getAttribute("data-i18n-placeholder")));
+  });
+  document.querySelectorAll("[data-i18n-aria-label]").forEach(el => {
+    el.setAttribute("aria-label", t(el.getAttribute("data-i18n-aria-label")));
+  });
   document.querySelectorAll(".lang-btn").forEach(btn => {
     const active = btn.getAttribute("data-lang") === LANG;
     btn.classList.toggle("active", active);
@@ -1317,6 +1428,41 @@ function handleTapCode(code, el) {
     }
     showToast(fmt(ok ? "toastWeb" : "toastWebFail", { code }));
   });
+}
+
+/* ---------- 내 게임 ID: 이 기기의 localStorage에만 저장 (외부 전송 없음) ---------- */
+function getStoredGameId() {
+  try { return (localStorage.getItem(GAME_ID_KEY) || "").trim(); } catch (e) { return ""; }
+}
+
+function loadGameIdInput() {
+  const el = document.getElementById("gameIdInput");
+  if (el && !el.value) el.value = getStoredGameId();
+}
+
+function saveGameId() {
+  const el = document.getElementById("gameIdInput");
+  if (!el) return;
+  const val = el.value.trim();
+  el.value = val;
+  try {
+    if (val) localStorage.setItem(GAME_ID_KEY, val);
+    else localStorage.removeItem(GAME_ID_KEY);
+  } catch (e) {
+    showToast(t("gameIdSaveFail"));
+    return;
+  }
+  showToast(t(val ? "gameIdSaved" : "gameIdCleared"));
+}
+
+function copyGameId() {
+  const el = document.getElementById("gameIdInput");
+  const val = el ? el.value.trim() : "";
+  if (!val) { showToast(t("gameIdEmpty")); return; }
+  let p;
+  try { p = copyText(val); }
+  catch (e) { p = Promise.resolve(false); }
+  Promise.resolve(p).then(ok => showToast(t(ok ? "gameIdCopied" : "gameIdCopyFail")));
 }
 
 function isDeleted(code) {
@@ -1451,6 +1597,13 @@ function render() {
 async function init() {
   syncViewMode();
   applyI18n();
+  loadGameIdInput();
+  const gidInput = document.getElementById("gameIdInput");
+  if (gidInput) {
+    gidInput.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); saveGameId(); gidInput.blur(); }
+    });
+  }
   try {
     const mq = window.matchMedia ? window.matchMedia("(max-width: 859px)") : null;
     if (mq) {
