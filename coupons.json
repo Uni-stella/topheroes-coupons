@@ -6,75 +6,57 @@
       "code": "GB98C031A3C8",
       "type": "web",
       "expiresAt": "2027-01-15",
-      "expiryLabel": "~2027.01.15 (KST)",
-      "reward": "",
-      "note": "1/1 신규 확인(쿠폰닷컴·네이버 게임 라운지 8648415·QuackFacts·UCNGame·ryuwritescode) · 보상 미공개 · 공식 스토어(안 되면 인게임 시도)"
+      "expiryLabel": "~2027.01.15 (KST)"
     },
     {
       "code": "GB4F76E14FC",
       "type": "web",
       "expiresAt": "2027-01-02",
-      "expiryLabel": "~2027.01.02 (KST)",
-      "reward": "",
-      "note": "1/1 신규 확인(쿠폰닷컴·네이버 게임 라운지 8648405·QuackFacts) · 보상 미공개 · 공식 스토어(안 되면 인게임 시도)"
+      "expiryLabel": "~2027.01.02 (KST)"
     },
     {
       "code": "GB8CC25575C",
       "type": "web",
       "expiresAt": "2027-01-01",
-      "expiryLabel": "~2027.01.01 (KST)",
-      "reward": "",
-      "note": "12/31 신규 확인(쿠폰닷컴 12/31 11:22 갱신·네이버 게임 라운지) · 보상 미공개 · 공식 스토어(안 되면 인게임 시도)"
+      "expiryLabel": "~2027.01.01 (KST)"
     },
     {
       "code": "GB031442F22",
       "type": "web",
       "expiresAt": "2027-01-02",
-      "expiryLabel": "~2027.01.02",
-      "reward": "마법의 실 ×40 · SSR 자원 선택 보물상자 ×10 · 가속(30분) ×5",
-      "note": "12/26 밤 신규 확인 · 12/28 game8 보상 확인 · 공식 스토어(안 되면 인게임 시도)"
+      "expiryLabel": "~2027.01.02"
     },
     {
       "code": "JINGLEBELLS",
       "type": "web",
       "expiresAt": "",
-      "expiryLabel": "만료일 미공개",
-      "reward": "",
-      "note": "12/25 등록 확인(쿠폰몽 숨은 크리스마스 코드) · 보상 미공개 · 공식 스토어(안 되면 인게임 시도)"
+      "expiryLabel": "만료일 미공개"
     },
     {
       "code": "NaverPay",
       "type": "web",
       "expiresAt": "2027-01-02",
-      "expiryLabel": "~2027.01.02 (KST)",
-      "reward": "",
-      "note": "12/23 신규 확인(쿠폰닷컴·네이버 게임 라운지) · 보상 미공개 · 공식 스토어(안 되면 인게임 시도)"
+      "expiryLabel": "~2027.01.02 (KST)"
     },
     {
       "code": "DANA1223",
       "type": "web",
       "expiresAt": "2027-01-05",
       "expiresAtIso": "2027-01-05T23:59:59+07:00",
-      "expiryLabel": "~2027.01.05 (WIB 23:59)",
-      "reward": "",
-      "note": "12/23 신규 확인(loot.hk·MEmu) · 한국시간 1/6 01:59 마감 · 공식 스토어(안 되면 인게임 시도)"
+      "expiryLabel": "~2027.01.05 (WIB 23:59)"
     },
     {
       "code": "SANTAGIFT",
       "type": "web",
       "expiresAt": "2027-01-02",
-      "expiryLabel": "~2027.01.02",
-      "reward": "신화(UR) 영웅 만능 조각 ×1 · 황금 보물상자 ×3 · SSR 자원 선택 보물상자 ×10",
-      "note": "12/22 공식 X·12/23 game8 보상 확인 · 서버 10001~10976, 성 Lv.7↑ · 공식 스토어(안 되면 인게임 시도)"
+      "expiryLabel": "~2027.01.02"
     },
     {
       "code": "TNGeWallet",
       "type": "web",
       "expiresAt": "2027-01-03",
       "expiresAtIso": "2027-01-03T23:59:59+08:00",
-      "expiryLabel": "~2027.01.03 (UTC+8 23:59)",
-      "reward": "",
-      "note": "12/22 신규 확인 · 한국시간 1/4 00:59 마감 · 공식 스토어(안 되면 인게임 시도)"
+      "expiryLabel": "~2027.01.03 (UTC+8 23:59)"
     }
   ]
 }
