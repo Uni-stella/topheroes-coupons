@@ -15,13 +15,21 @@
 <script>
 // 화면 모드(데스크톱/모바일)를 첫 페인트 전에 적용해 깜빡임 방지.
 // th_view_mode 미저장 시 뷰포트 기준 자동(＜860px 모바일, ≥860px 데스크톱).
+// 좁은 기기(폰)에서 데스크톱 모드면 네이버 PC뷰처럼 viewport width=1280으로 즉시 축소 표시.
 (function () {
   var saved = null;
   try { saved = localStorage.getItem("th_view_mode"); } catch (e) {}
   var small = window.matchMedia ? window.matchMedia("(max-width: 859px)").matches : window.innerWidth < 860;
-  var mode = (saved === "mobile" || saved === "desktop") ? saved : (small ? "mobile" : "desktop");
+  var screenW = (window.screen && window.screen.width) || 0;
+  var narrow = small || (screenW > 0 && screenW < 860);
+  var mode = (saved === "mobile" || saved === "desktop") ? saved : (narrow ? "mobile" : "desktop");
   var html = document.documentElement;
   html.classList.add(mode === "mobile" ? "force-mobile" : "force-desktop");
+  if (mode === "desktop" && narrow) {
+    var meta = document.querySelector('meta[name="viewport"]');
+    if (meta) meta.setAttribute("content", "width=1280, user-scalable=yes");
+    html.classList.add("pc-viewport");
+  }
 })();
 </script>
 <style>
@@ -455,6 +463,21 @@
   .view-mode-btn:hover { background: rgba(99, 102, 241, 0.46); }
   .view-mode-btn:active { background: rgba(99, 102, 241, 0.6); }
   .view-mode-btn:focus-visible { outline: 2px solid var(--web); outline-offset: 2px; }
+  /* 폰에서 데스크톱 보기(width=1280 축소 PC뷰)일 때: 축소 배율에서도 또렷하게 보이고 누르기 쉽도록 전환 버튼 확대 */
+  @media (min-width: 860px) {
+    html.pc-viewport.force-desktop .view-mode-btn {
+      min-height: 76px;
+      padding: 16px 26px;
+      font-size: 32px;
+      border-width: 2px;
+      border-color: #fcd34d;
+      background: rgba(245, 158, 11, 0.92);
+      color: #1c1200;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+    html.pc-viewport.force-desktop .view-mode-btn:hover { background: rgba(245, 158, 11, 1); }
+    html.pc-viewport.force-desktop .view-mode-btn:active { background: #fbbf24; }
+  }
   .use-tip .chev {
     color: var(--muted);
     font-size: 12px;
@@ -1006,53 +1029,6 @@
     html.force-mobile .sheet { background: rgba(18,26,48,0.95); }
   }
 
-  /* TEMP: PC뷰 테스트 — 임시 버튼(나중에 한 커밋으로 삭제 예정). 기존 레이아웃 흐름에는 관여하지 않는 고정 알약. */
-  .pc-test-btn {
-    position: fixed;
-    z-index: 45;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid rgba(255, 255, 255, 0.32);
-    border-radius: 999px;
-    background: rgba(15, 21, 38, 0.82);
-    color: #e2e8f0;
-    font-family: inherit;
-    font-size: 12px;
-    font-weight: 700;
-    line-height: 1.2;
-    padding: 6px 12px;
-    cursor: pointer;
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
-    box-shadow: 0 4px 14px rgba(3, 7, 18, 0.35);
-    -webkit-tap-highlight-color: transparent;
-  }
-  /* 모바일 보기: 고정 헤더 바로 아래 오른쪽(배경 그림 위 여백). 헤더 높이가 언어/줄바꿈에 따라 달라져 JS가 --pc-test-mobile-top 계산 */
-  html.force-mobile .pc-test-btn {
-    top: var(--pc-test-mobile-top, 74px);
-    right: 10px;
-  }
-  /* 데스크톱 보기: 우측 컬럼 반대편 왼쪽 아래(배경 그림 위 여백) */
-  html.force-desktop .pc-test-btn {
-    left: 12px;
-    bottom: calc(12px + env(safe-area-inset-bottom));
-  }
-  /* PC뷰 테스트 켜짐(width=1280으로 축소되어 보이므로 손가락으로 누르기 쉽게 크게) */
-  html.pc-zoom-test .pc-test-btn {
-    left: 40px;
-    right: auto;
-    top: auto;
-    bottom: 40px;
-    min-height: 132px;
-    padding: 26px 46px;
-    font-size: 46px;
-    border: 5px solid #fde68a;
-    background: rgba(245, 158, 11, 0.94);
-    color: #1c1200;
-    box-shadow: 0 10px 34px rgba(0, 0, 0, 0.45);
-  }
-  /* TEMP: PC뷰 테스트 끝 */
 </style>
 </head>
 <body>
@@ -1126,10 +1102,6 @@
   <div class="bottom-bar">
     <p class="bottom-disclaimer" data-i18n="unofficialNotice">본 사이트는 비공식 팬 운영 쿠폰 정보 공유 페이지이며, 게임 운영사와 관련이 없습니다</p>
   </div>
-
-  <!-- TEMP: PC뷰 테스트 임시 버튼 -->
-  <button type="button" class="pc-test-btn" id="pcTestBtn" onclick="togglePcTestView()">PC뷰 테스트</button>
-  <!-- TEMP: PC뷰 테스트 끝 -->
 
   <div class="toast" id="toast"></div>
 
@@ -1239,10 +1211,6 @@ const I18N = {
     viewMobile: "모바일",
     viewToDesktop: "데스크톱 화면으로 전환",
     viewToMobile: "모바일 화면으로 전환",
-    pcTestOn: "PC뷰 테스트",
-    pcTestOff: "PC뷰 끄기",
-    pcTestToOn: "PC뷰 테스트 켜기 (1280px PC 화면으로 보기)",
-    pcTestToOff: "PC뷰 테스트 끄기 (원래 화면으로 돌아가기)",
     useTip1: "<strong>웹 입력이 안 될 때:</strong> 인게임 <code>[프로필 → 설정 → 선물 코드]</code>에서 직접 입력해 주세요.",
     useTip2: "<strong>사용·삭제 표시는 개인별 저장:</strong> 각자 기기(브라우저 <code>localStorage</code>)에 따로 저장되어 다른 사람 화면에는 영향이 없습니다.",
     useTip3: "사용하던 브라우저에서 계속 접속해야 사용 체크 기록이 유지돼요.",
@@ -1253,7 +1221,6 @@ const I18N = {
     gameIdNote: "내 기기에만 저장돼요 (외부 전송 없음)",
     gameIdSaved: "게임 ID 저장됨",
     gameIdCleared: "저장된 ID 삭제됨",
-    gameIdCopied: "게임 ID 복사됨",
     gameIdCopiedOpen: "게임 ID 복사됨 · 공식 스토어 열기",
     gameIdEmpty: "먼저 게임 ID를 입력해 주세요",
     gameIdCopyFail: "복사가 안 됐어요. ID를 길게 눌러 복사해 주세요",
@@ -1291,10 +1258,6 @@ const I18N = {
     viewMobile: "Mobile",
     viewToDesktop: "Switch to desktop view",
     viewToMobile: "Switch to mobile view",
-    pcTestOn: "PC View Test",
-    pcTestOff: "Exit PC View",
-    pcTestToOn: "Turn on PC view test (show 1280px PC layout)",
-    pcTestToOff: "Turn off PC view test (back to normal view)",
     useTip1: "<strong>If web redemption doesn't work:</strong> Enter the code in-game at <code>[Profile → Settings → Gift Code]</code>.",
     useTip2: "<strong>Used / Delete is personal:</strong> Saved only on your device (<code>localStorage</code>), so it never affects other visitors.",
     useTip3: "Keep opening from the same browser to keep your used marks.",
@@ -1305,7 +1268,6 @@ const I18N = {
     gameIdNote: "Saved on this device only (never uploaded)",
     gameIdSaved: "Game ID saved",
     gameIdCleared: "Saved ID cleared",
-    gameIdCopied: "Game ID copied",
     gameIdCopiedOpen: "Game ID copied · Opening official store",
     gameIdEmpty: "Enter your game ID first",
     gameIdCopyFail: "Copy failed. Press and hold the ID to copy it",
@@ -1343,7 +1305,13 @@ function detectLang() {
 /* ---------- 화면 모드(데스크톱 ↔ 모바일) 전환 ----------
    기본(미저장)은 뷰포트 자동: <860px 모바일 / ≥860px 데스크톱.
    버튼을 누르면 반대 모드로 강제하고 localStorage(th_view_mode)에 저장.
-   다시 누르면 자동으로 돌아오면 저장값을 지워 해상도에 맞춰 따라가게 한다. */
+   다시 누르면 자동으로 돌아오면 저장값을 지워 해상도에 맞춰 따라가게 한다.
+   좁은 기기(폰)에서 데스크톱(PC뷰)을 고르면 네이버 PC뷰처럼 viewport를 width=1280으로 바꿔
+   좌측 큰 일러스트 + 우측 460px 쿠폰 컬럼의 1280px 데스크톱 레이아웃을 축소해 보여주고(핀치줌 허용),
+   모바일로 돌아오면 원래 viewport(device-width)로 복원한다. 넓은 실제 PC(≥860px)는 기존 그대로. */
+const DEFAULT_VIEWPORT = "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover";
+const PC_VIEW_VIEWPORT = "width=1280, user-scalable=yes";
+
 function getViewOverride() {
   try {
     const v = localStorage.getItem(VIEW_KEY);
@@ -1351,21 +1319,36 @@ function getViewOverride() {
   } catch (e) { return null; }
 }
 
+// 좁은 기기(폰)인지 판단. 폰에서 PC뷰(width=1280)가 걸려 innerWidth가 1280이 되어도
+// screen.width(<860)로 원래 좁은 기기임을 계속 알아본다.
+function isNarrowView() {
+  const screenW = (window.screen && window.screen.width) || 0;
+  return window.innerWidth < 860 || (screenW > 0 && screenW < 860);
+}
+
 function autoViewMode() {
-  const small = (window.matchMedia ? window.matchMedia("(max-width: 859px)").matches : window.innerWidth < 860);
-  return small ? "mobile" : "desktop";
+  return isNarrowView() ? "mobile" : "desktop";
 }
 
 function currentViewMode() {
   return document.documentElement.classList.contains("force-mobile") ? "mobile" : "desktop";
 }
 
+// 데스크톱 PC뷰(pc=true)면 width=1280 뷰포트, 모바일이면 원래 뷰포트로 되돌린다.
+function applyViewport(pc) {
+  const meta = document.querySelector('meta[name="viewport"]');
+  if (meta) meta.setAttribute("content", pc ? PC_VIEW_VIEWPORT : DEFAULT_VIEWPORT);
+  document.documentElement.classList.toggle("pc-viewport", !!pc);
+}
+
 function applyViewMode(mode) {
   const html = document.documentElement;
+  // 좁은 기기에서의 데스크톱 보기만 width=1280 PC뷰로 축소 표시 (넓은 실제 PC는 device-width 그대로)
+  const pc = mode !== "mobile" && isNarrowView();
+  applyViewport(pc);
   html.classList.toggle("force-mobile", mode === "mobile");
   html.classList.toggle("force-desktop", mode !== "mobile");
   updateViewModeBtn();
-  syncPcTestBtnPos(); /* TEMP: PC뷰 테스트 */
 }
 
 function syncViewMode() {
@@ -1374,9 +1357,11 @@ function syncViewMode() {
 
 function setViewMode(mode) {
   if (mode !== "mobile" && mode !== "desktop") return;
+  // 뷰포트를 바꾸기 전에 자동 모드를 먼저 판별해 저장 여부를 정한다
+  const auto = autoViewMode();
   applyViewMode(mode);
   try {
-    if (mode === autoViewMode()) localStorage.removeItem(VIEW_KEY);
+    if (mode === auto) localStorage.removeItem(VIEW_KEY);
     else localStorage.setItem(VIEW_KEY, mode);
   } catch (e) {}
 }
@@ -1399,64 +1384,10 @@ function updateViewModeBtn() {
 function onViewportChange() {
   // 강제 모드가 저장돼 있으면 뷰포트가 바뀌어도 그대로 유지
   if (getViewOverride()) return;
+  // 좁은 기기에 PC뷰(width=1280)가 적용되며 생긴 폭 변화는 자동 모드 전환 대상이 아님
+  if (isNarrowView() && document.documentElement.classList.contains("pc-viewport")) return;
   applyViewMode(autoViewMode());
 }
-
-/* TEMP: PC뷰 테스트 — viewport width=1280 축소 PC뷰 확인용 임시 토글.
-   localStorage에 저장하지 않음: 새로고침하면 항상 원래 화면으로 돌아옴. */
-const PC_TEST_VIEWPORT = "width=1280, user-scalable=yes";
-let pcTestOn = false;
-let pcTestOrigViewport = null;
-
-function updatePcTestBtn() {
-  const btn = document.getElementById("pcTestBtn");
-  if (!btn) return;
-  btn.textContent = t(pcTestOn ? "pcTestOff" : "pcTestOn");
-  const label = t(pcTestOn ? "pcTestToOff" : "pcTestToOn");
-  btn.setAttribute("aria-label", label);
-  btn.setAttribute("title", label);
-  btn.setAttribute("aria-pressed", pcTestOn ? "true" : "false");
-  syncPcTestBtnPos();
-}
-
-// 모바일 보기에서는 버튼을 고정 헤더 바로 아래로 내려 헤더 글자(최근 업데이트 줄)를 가리지 않게 함
-function syncPcTestBtnPos() {
-  const html = document.documentElement;
-  if (!html.classList.contains("force-mobile")) return;
-  const header = document.querySelector(".header");
-  if (!header) return;
-  const bottom = Math.round(header.getBoundingClientRect().bottom);
-  html.style.setProperty("--pc-test-mobile-top", (bottom + 8) + "px");
-}
-
-function syncPcTestExit() {
-  if (pcTestOn) return;
-  applyViewMode(getViewOverride() || autoViewMode());
-}
-
-function togglePcTestView() {
-  const html = document.documentElement;
-  const meta = document.querySelector('meta[name="viewport"]');
-  if (!pcTestOn) {
-    if (pcTestOrigViewport === null && meta) pcTestOrigViewport = meta.getAttribute("content");
-    if (meta) meta.setAttribute("content", PC_TEST_VIEWPORT);
-    html.classList.remove("force-mobile");
-    html.classList.add("force-desktop", "pc-zoom-test");
-    pcTestOn = true;
-    updatePcTestBtn();
-    updateViewModeBtn();
-  } else {
-    if (meta) meta.setAttribute("content", pcTestOrigViewport !== null ? pcTestOrigViewport : "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover");
-    html.classList.remove("pc-zoom-test");
-    pcTestOn = false;
-    updatePcTestBtn();
-    // 뷰포트 메타가 실제로 적용된 뒤 자동/저장 모드로 복귀
-    applyViewMode(getViewOverride() || autoViewMode());
-    if (window.requestAnimationFrame) requestAnimationFrame(syncPcTestExit);
-    setTimeout(syncPcTestExit, 150);
-  }
-}
-/* TEMP: PC뷰 테스트 끝 */
 
 // Always use the universal store root so the store auto-detects language/region.
 function normalizeStoreUrl(raw) {
@@ -1473,7 +1404,6 @@ function updateSubtitle() {
   if (loadFailed) { el.textContent = t("loadError"); return; }
   if (!dataReady) { el.textContent = t("loading"); return; }
   el.textContent = fmt("updatedAt", { date: lastUpdated || t("checking") });
-  syncPcTestBtnPos(); /* TEMP: PC뷰 테스트 */
 }
 
 function applyI18n() {
@@ -1502,7 +1432,6 @@ function applyI18n() {
     btn.setAttribute("aria-pressed", active ? "true" : "false");
   });
   updateViewModeBtn();
-  updatePcTestBtn(); /* TEMP: PC뷰 테스트 */
   updateSubtitle();
 }
 
@@ -1785,7 +1714,6 @@ async function init() {
   syncTipOpen();
   updateBottomBarHeight();
   window.addEventListener("resize", updateBottomBarHeight);
-  window.addEventListener("resize", syncPcTestBtnPos); /* TEMP: PC뷰 테스트 */
   const bottomBar = document.querySelector(".bottom-bar");
   if (bottomBar && window.ResizeObserver) {
     try { new ResizeObserver(updateBottomBarHeight).observe(bottomBar); } catch (e) {}
