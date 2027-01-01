@@ -1028,9 +1028,9 @@
     box-shadow: 0 4px 14px rgba(3, 7, 18, 0.35);
     -webkit-tap-highlight-color: transparent;
   }
-  /* 모바일 보기: 고정 헤더 바로 아래 오른쪽(배경 그림 위 여백) */
+  /* 모바일 보기: 고정 헤더 바로 아래 오른쪽(배경 그림 위 여백). 헤더 높이가 언어/줄바꿈에 따라 달라져 JS가 --pc-test-mobile-top 계산 */
   html.force-mobile .pc-test-btn {
-    top: calc(env(safe-area-inset-top) + 74px);
+    top: var(--pc-test-mobile-top, 74px);
     right: 10px;
   }
   /* 데스크톱 보기: 우측 컬럼 반대편 왼쪽 아래(배경 그림 위 여백) */
@@ -1365,6 +1365,7 @@ function applyViewMode(mode) {
   html.classList.toggle("force-mobile", mode === "mobile");
   html.classList.toggle("force-desktop", mode !== "mobile");
   updateViewModeBtn();
+  syncPcTestBtnPos(); /* TEMP: PC뷰 테스트 */
 }
 
 function syncViewMode() {
@@ -1415,6 +1416,17 @@ function updatePcTestBtn() {
   btn.setAttribute("aria-label", label);
   btn.setAttribute("title", label);
   btn.setAttribute("aria-pressed", pcTestOn ? "true" : "false");
+  syncPcTestBtnPos();
+}
+
+// 모바일 보기에서는 버튼을 고정 헤더 바로 아래로 내려 헤더 글자(최근 업데이트 줄)를 가리지 않게 함
+function syncPcTestBtnPos() {
+  const html = document.documentElement;
+  if (!html.classList.contains("force-mobile")) return;
+  const header = document.querySelector(".header");
+  if (!header) return;
+  const bottom = Math.round(header.getBoundingClientRect().bottom);
+  html.style.setProperty("--pc-test-mobile-top", (bottom + 8) + "px");
 }
 
 function syncPcTestExit() {
@@ -1461,6 +1473,7 @@ function updateSubtitle() {
   if (loadFailed) { el.textContent = t("loadError"); return; }
   if (!dataReady) { el.textContent = t("loading"); return; }
   el.textContent = fmt("updatedAt", { date: lastUpdated || t("checking") });
+  syncPcTestBtnPos(); /* TEMP: PC뷰 테스트 */
 }
 
 function applyI18n() {
@@ -1772,6 +1785,7 @@ async function init() {
   syncTipOpen();
   updateBottomBarHeight();
   window.addEventListener("resize", updateBottomBarHeight);
+  window.addEventListener("resize", syncPcTestBtnPos); /* TEMP: PC뷰 테스트 */
   const bottomBar = document.querySelector(".bottom-bar");
   if (bottomBar && window.ResizeObserver) {
     try { new ResizeObserver(updateBottomBarHeight).observe(bottomBar); } catch (e) {}
