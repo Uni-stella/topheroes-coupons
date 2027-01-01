@@ -891,7 +891,7 @@
      안쪽 맨 위의 내 게임 ID 칸이 더해진 만큼 높이를 줄여, 펼친 패널이 하단 고지 바 위에 들어오게 함 */
   html.force-mobile .use-tip[open] .use-tip-list {
     max-height: 20vh; /* svh 미지원 브라우저 폴백 */
-    max-height: clamp(28px, calc(46svh - 262px), 20vh);
+    max-height: clamp(28px, calc(46svh - 272px), 20vh);
     overflow-y: auto;
     overscroll-behavior: contain;
   }
@@ -958,6 +958,7 @@
     .use-tip summary { padding-right: 82px; font-size: 12.5px; }
     .view-mode-btn { top: 8px; right: 8px; min-height: 28px; padding: 4px 9px; font-size: 11.5px; }
     /* 280px 커버: 입력칸은 한 줄 전체, 버튼 두 개는 다음 줄에 나란히 */
+    .game-id-input { flex-basis: 100%; }
     .game-id-btn { padding: 0 9px; font-size: 11.5px; }
   }
 
