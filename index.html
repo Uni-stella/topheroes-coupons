@@ -12,6 +12,18 @@
 <link rel="manifest" href="./manifest.webmanifest" />
 <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
 <title>탑히어로즈 쿠폰</title>
+<script>
+// 화면 모드(데스크톱/모바일)를 첫 페인트 전에 적용해 깜빡임 방지.
+// th_view_mode 미저장 시 뷰포트 기준 자동(＜860px 모바일, ≥860px 데스크톱).
+(function () {
+  var saved = null;
+  try { saved = localStorage.getItem("th_view_mode"); } catch (e) {}
+  var small = window.matchMedia ? window.matchMedia("(max-width: 859px)").matches : window.innerWidth < 860;
+  var mode = (saved === "mobile" || saved === "desktop") ? saved : (small ? "mobile" : "desktop");
+  var html = document.documentElement;
+  html.classList.add(mode === "mobile" ? "force-mobile" : "force-desktop");
+})();
+</script>
 <style>
   :root {
     --bg: #0b1020;
@@ -403,15 +415,23 @@
     -webkit-backdrop-filter: var(--glass-blur);
     backdrop-filter: var(--glass-blur);
   }
-  .use-tip {
+  /* Use Tip 행: 안내 펼침(<details class="use-tip">)과 화면 모드 전환 버튼을 한 줄에 */
+  .tip-row {
+    position: relative;
     margin-top: 14px;
     background: var(--card);
     border: 1px solid var(--line);
     border-radius: 14px;
-    padding: 0 13px;
     -webkit-backdrop-filter: var(--glass-blur);
     backdrop-filter: var(--glass-blur);
     box-shadow: var(--glass-shadow);
+  }
+  .use-tip {
+    margin: 0;
+    padding: 0 13px;
+    background: transparent;
+    border: 0;
+    border-radius: 14px;
   }
   .use-tip summary {
     list-style: none;
@@ -420,7 +440,7 @@
     justify-content: space-between;
     gap: 8px;
     cursor: pointer;
-    padding: 12px 0;
+    padding: 12px 96px 12px 0; /* 우측 전환 버튼 자리 확보 */
     min-height: 44px;
     font-size: 13px;
     font-weight: 800;
@@ -428,7 +448,36 @@
     user-select: none;
     -webkit-user-select: none;
   }
+  .use-tip summary > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+  .use-tip summary .chev { flex-shrink: 0; }
   .use-tip summary::-webkit-details-marker { display: none; }
+  /* 데스크톱↔모바일 보기 전환 버튼: 지금과 반대 모드만 표시 */
+  .view-mode-btn {
+    position: absolute;
+    top: 7px;
+    right: 10px;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 30px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--tap-border);
+    background: var(--tap);
+    color: #eef3ff;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.1px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+  .view-mode-btn:hover { background: rgba(99, 102, 241, 0.46); }
+  .view-mode-btn:active { background: rgba(99, 102, 241, 0.6); }
+  .view-mode-btn:focus-visible { outline: 2px solid var(--web); outline-offset: 2px; }
   .use-tip .chev {
     color: var(--muted);
     font-size: 12px;
@@ -554,245 +603,296 @@
     }
   }
 
-  /* ---------- 데스크톱 PC: 전체 고정 배경 + 우측 460px 쿠폰 독립 스크롤 ---------- */
+  /* ---------- 데스크톱 보기(자동 ≥860px 또는 강제 데스크톱): 전체 고정 배경 + 우측 460px 쿠폰 독립 스크롤 ---------- */
+  html.force-desktop { --col-w: min(460px, 48vw); }
+  html.force-desktop, html.force-desktop body { height: 100vh; overflow: hidden; }
+  html.force-desktop body { display: flex; flex-direction: column; align-items: flex-end; }
+  html.force-desktop .bg-layer { background-position: center 20%; }
+  html.force-desktop .bg-overlay {
+    background: linear-gradient(90deg, rgba(11,16,32,0.08) 0%, rgba(11,16,32,0.18) 52%, rgba(11,16,32,0.55) 100%);
+  }
+  html.force-desktop .wrap {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: var(--col-w);
+    max-width: none;
+    height: auto;
+    margin: 0 0 0 auto;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: rgba(11,16,32,0.6);
+    -webkit-backdrop-filter: blur(20px) saturate(130%);
+    backdrop-filter: blur(20px) saturate(130%);
+    border-left: 1px solid rgba(255,255,255,0.12);
+    box-shadow: -18px 0 48px rgba(3,7,18,0.5);
+  }
+  html.force-desktop .header { flex-shrink: 0; margin-bottom: 10px; padding: 16px 18px 0; }
+  html.force-desktop .tip-bar {
+    flex-shrink: 0;
+    margin: 0 18px 10px;
+    background: rgba(18,26,48,0.66);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+  html.force-desktop .sticky-nav {
+    position: static;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 8px 18px 10px;
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+  html.force-desktop .tip-row {
+    order: 1;
+    flex-shrink: 0;
+    margin: 10px 14px 4px 18px;
+    background: rgba(18,26,48,0.66);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+  html.force-desktop .use-tip[open] .use-tip-list {
+    max-height: 30vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-right: 4px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,0.26) transparent;
+  }
+  html.force-desktop .list {
+    order: 2;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    grid-template-columns: none;
+    align-items: stretch;
+    gap: 10px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 12px 8px 18px 18px;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,0.26) transparent;
+  }
+  html.force-desktop .list::-webkit-scrollbar { width: 10px; }
+  html.force-desktop .list::-webkit-scrollbar-track { background: transparent; }
+  html.force-desktop .list::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,0.24);
+    border-radius: 999px;
+    border: 3px solid transparent;
+    background-clip: padding-box;
+  }
+  html.force-desktop .list::-webkit-scrollbar-thumb:hover {
+    background: rgba(255,255,255,0.4);
+    border: 3px solid transparent;
+    background-clip: padding-box;
+  }
+  html.force-desktop .list .card {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    flex: 0 0 auto;
+    margin-bottom: 0;
+    background: rgba(18,26,48,0.72);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: 0 4px 16px rgba(3,7,18,0.28);
+  }
+  html.force-desktop .list .card.expired { background: rgba(15,21,38,0.82); }
+  html.force-desktop .list .empty {
+    grid-column: auto;
+    height: auto;
+    background: rgba(18,26,48,0.66);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  html.force-desktop .bottom-bar {
+    position: static;
+    flex-shrink: 0;
+    width: var(--col-w);
+    max-width: none;
+    margin: 0;
+    display: block;
+    padding: 8px 16px calc(10px + env(safe-area-inset-bottom));
+    background: rgba(9,13,26,0.86);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+    border-top: 1px solid var(--line);
+  }
+  html.force-desktop .toast {
+    left: calc(100% - var(--col-w) / 2);
+    bottom: calc(86px + env(safe-area-inset-bottom));
+    max-width: calc(var(--col-w) - 28px);
+  }
+
+  /* ---------- 폴드 가로(860~1149px) 데스크톱 보기: 슬림 컬럼 + 캐릭터 좌측 정렬 ---------- */
+  @media (min-width: 860px) and (max-width: 1149px) {
+    html.force-desktop { --col-w: min(460px, 40vw); }
+    html.force-desktop .bg-layer { background-size: auto 100%; background-position: left center; }
+    /* 40vw 슬림 컬럼(884px에서 약 317px)에서도 제목+배지+KR|EN이 한 줄에 들어가도록 컴팩트 조정 */
+    html.force-desktop .header-top { gap: 6px 8px; }
+    html.force-desktop .title-row { gap: 6px; }
+    html.force-desktop .title { font-size: 16.5px; }
+    html.force-desktop .store-pill { font-size: 10px; padding: 2px 7px; }
+    html.force-desktop .lang-btn { padding: 6px 9px; }
+  }
+  /* 강제 데스크톱을 좁은 화면(390 등)에서 켰을 때: 슬림 컬럼(72vw) + 좌측 캐릭터 노출 + 컴팩트 헤더 */
+  @media (max-width: 859px) {
+    html.force-desktop { --col-w: min(460px, 72vw); }
+    html.force-desktop .bg-layer { background-size: auto 100%; background-position: left center; }
+    html.force-desktop .bg-overlay {
+      background: linear-gradient(90deg, rgba(11,16,32,0.05) 0%, rgba(11,16,32,0.16) 55%, rgba(11,16,32,0.55) 100%);
+    }
+    html.force-desktop .header-top { gap: 6px 8px; }
+    html.force-desktop .title-row { gap: 6px; }
+    html.force-desktop .title { font-size: 16.5px; }
+    html.force-desktop .store-pill { font-size: 10px; padding: 2px 7px; }
+    html.force-desktop .lang-btn { padding: 6px 9px; }
+    html.force-desktop .header { padding: 12px 14px 0; }
+    html.force-desktop .tip-bar { margin: 0 14px 8px; padding: 9px 11px; font-size: 11.5px; }
+    html.force-desktop .sticky-nav { padding: 8px 14px 8px; }
+    html.force-desktop .tip-row { margin: 8px 10px 4px 14px; }
+    html.force-desktop .list { padding: 10px 6px 14px 14px; }
+  }
+
+  /* ---------- 모바일 보기(자동 <860px 또는 강제 모바일): 고정 바텀시트 + 고정 상단 헤더 + 리스트만 내부 스크롤 ---------- */
+  html.force-mobile, html.force-mobile body { height: 100vh; height: 100dvh; overflow: hidden; }
+  html.force-mobile body { overflow-x: hidden; }
+  html.force-mobile .bg-layer { background-position: center 18%; }
+  html.force-mobile .bg-overlay {
+    background: linear-gradient(180deg, rgba(8,12,26,0.62) 0%, rgba(8,12,26,0.38) 8%, rgba(8,12,26,0.10) 18%, rgba(8,12,26,0) 26%);
+  }
+  html.force-mobile .wrap {
+    display: block;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+  html.force-mobile .header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 20;
+    /* 넓은 화면에서 강제 모바일을 켜면 헤더도 시트와 같은 560px 중앙 정렬 */
+    max-width: 560px;
+    margin: 0 auto;
+    padding: calc(env(safe-area-inset-top) + 8px) 14px 9px;
+    background: rgba(10,15,32,0.56);
+    -webkit-backdrop-filter: blur(14px) saturate(130%);
+    backdrop-filter: blur(14px) saturate(130%);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  html.force-mobile .header .subtitle { font-size: 11.5px; margin-top: 3px; }
+  /* 모바일 헤더 한 줄 정렬: 제목+배지+KR|EN */
+  html.force-mobile .header-top { gap: 6px 8px; }
+  html.force-mobile .title-row { gap: 6px; }
+  html.force-mobile .title { font-size: 19px; }
+  html.force-mobile .store-pill { font-size: 10.5px; padding: 3px 7px; }
+  html.force-mobile .lang-btn { padding: 6px 8px; }
+  html.force-mobile .sheet {
+    display: flex;
+    flex-direction: column;
+    /* 화면에 고정: 쿠폰을 스크롤해도 시트가 움직이지 않아 위쪽 그림을 절대 가리지 않음 */
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: 54vh;
+    top: 54svh;
+    bottom: 0;
+    width: 100%;
+    /* 넓은 화면에서 강제 모바일: 카드가 화면 끝까지 늘어나지 않도록 560px 중앙 시트 */
+    max-width: 560px;
+    margin: 0 auto;
+    min-height: 0;
+    overflow: hidden;
+    padding: 10px 14px 0;
+    border-radius: 22px 22px 0 0;
+    border-top: 1px solid rgba(255,255,255,0.16);
+    background: rgba(18,26,48,0.86);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    backdrop-filter: blur(18px) saturate(140%);
+    box-shadow: 0 -14px 44px rgba(3,7,18,0.45);
+  }
+  html.force-mobile .sheet::before { display: none; }
+  html.force-mobile .tip-bar { display: none; }
+  html.force-mobile .tip-mobile-only { display: block; }
+  html.force-mobile .sticky-nav {
+    order: 1;
+    flex: 0 0 auto;
+    position: static;
+    z-index: auto;
+    margin: 0;
+    padding: 0 0 8px;
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  html.force-mobile .tip-row { order: 2; flex: 0 0 auto; margin: 0 0 6px; }
+  /* USE TIP 펼침: 목록이 길어져도 시트 전체를 잡아먹지 않도록 자체 스크롤 */
+  html.force-mobile .use-tip[open] .use-tip-list {
+    max-height: 20vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  /* 카드 목록이 유일한 스크롤 영역: 한 장씩 스냅 */
+  html.force-mobile .list {
+    order: 3;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    scroll-snap-type: y proximity;
+    padding: 4px 0 calc(64px + env(safe-area-inset-bottom)); /* 하단 고지문 바(약 49px)가 마지막 카드를 가리지 않도록 */
+  }
+  html.force-mobile .list .card {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+  }
+  /* 시트가 이미 86% 불투명 + blur 이므로 내부 카드의 중첩 blur 는 생략(저사양 안드로이드 성능 방어) */
+  html.force-mobile .sheet .card,
+  html.force-mobile .sheet .tip-row,
+  html.force-mobile .sheet .empty {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  html.force-mobile .bottom-bar {
+    /* 넓은 화면에서 강제 모바일: 하단 바도 시트 폭에 맞춰 중앙 정렬 */
+    max-width: 560px;
+    margin: 0 auto;
+    background: rgba(11,16,32,0.8);
+  }
+  /* 넓은 화면(≥860px)에서 강제 모바일: 700px/1100px 미디어의 다열 그리드를 무력화해 폰과 같은 1열 스냅 목록으로 */
   @media (min-width: 860px) {
-    :root { --col-w: min(460px, 48vw); }
-    html, body { height: 100vh; overflow: hidden; }
-    body { display: flex; flex-direction: column; align-items: flex-end; }
-    .bg-layer { background-position: center 20%; }
-    .bg-overlay {
-      background: linear-gradient(90deg, rgba(11,16,32,0.08) 0%, rgba(11,16,32,0.18) 52%, rgba(11,16,32,0.55) 100%);
-    }
-    .wrap {
-      flex: 1 1 auto;
-      min-height: 0;
-      width: var(--col-w);
-      max-width: none;
-      height: auto;
-      margin: 0 0 0 auto;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      background: rgba(11,16,32,0.6);
-      -webkit-backdrop-filter: blur(20px) saturate(130%);
-      backdrop-filter: blur(20px) saturate(130%);
-      border-left: 1px solid rgba(255,255,255,0.12);
-      box-shadow: -18px 0 48px rgba(3,7,18,0.5);
-    }
-    .header { flex-shrink: 0; margin-bottom: 10px; padding: 16px 18px 0; }
-    .tip-bar {
-      flex-shrink: 0;
-      margin: 0 18px 10px;
-      background: rgba(18,26,48,0.66);
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-      box-shadow: none;
-    }
-    .sticky-nav {
-      position: static;
-      flex-shrink: 0;
-      margin: 0;
-      padding: 8px 18px 10px;
-      background: transparent;
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-      border-bottom: 1px solid rgba(255,255,255,0.1);
-    }
-    .use-tip {
-      order: 1;
-      flex-shrink: 0;
-      margin: 10px 14px 4px 18px;
-      background: rgba(18,26,48,0.66);
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-      box-shadow: none;
-    }
-    .use-tip[open] .use-tip-list {
-      max-height: 30vh;
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      padding-right: 4px;
-      scrollbar-width: thin;
-      scrollbar-color: rgba(255,255,255,0.26) transparent;
-    }
-    .list {
-      order: 2;
-      flex: 1 1 auto;
-      min-height: 0;
+    html.force-mobile .list {
       display: flex;
       flex-direction: column;
       grid-template-columns: none;
       align-items: stretch;
       gap: 10px;
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      padding: 12px 8px 18px 18px;
-      scrollbar-gutter: stable;
-      scrollbar-width: thin;
-      scrollbar-color: rgba(255,255,255,0.26) transparent;
     }
-    .list::-webkit-scrollbar { width: 10px; }
-    .list::-webkit-scrollbar-track { background: transparent; }
-    .list::-webkit-scrollbar-thumb {
-      background: rgba(255,255,255,0.24);
-      border-radius: 999px;
-      border: 3px solid transparent;
-      background-clip: padding-box;
+    html.force-mobile .list .card { display: block; height: auto; margin-bottom: 0; }
+    html.force-mobile .list .empty { grid-column: auto; }
+    /* 중앙 정렬된 560px 스트립 양옆에 얇은 경계선 */
+    html.force-mobile .header {
+      border-left: 1px solid rgba(255,255,255,0.08);
+      border-right: 1px solid rgba(255,255,255,0.08);
     }
-    .list::-webkit-scrollbar-thumb:hover {
-      background: rgba(255,255,255,0.4);
-      border: 3px solid transparent;
-      background-clip: padding-box;
+    html.force-mobile .sheet {
+      border-left: 1px solid rgba(255,255,255,0.14);
+      border-right: 1px solid rgba(255,255,255,0.14);
     }
-    .list .card {
-      height: auto;
-      flex: 0 0 auto;
-      margin-bottom: 0;
-      background: rgba(18,26,48,0.72);
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-      box-shadow: 0 4px 16px rgba(3,7,18,0.28);
-    }
-    .list .card.expired { background: rgba(15,21,38,0.82); }
-    .list .empty {
-      background: rgba(18,26,48,0.66);
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-    }
-    .bottom-bar {
-      position: static;
-      flex-shrink: 0;
-      width: var(--col-w);
-      display: block;
-      padding: 8px 16px calc(10px + env(safe-area-inset-bottom));
-      background: rgba(9,13,26,0.86);
-      -webkit-backdrop-filter: blur(20px);
-      backdrop-filter: blur(20px);
-      border-top: 1px solid var(--line);
-    }
-    .toast {
-      left: calc(100% - var(--col-w) / 2);
-      bottom: calc(86px + env(safe-area-inset-bottom));
-      max-width: calc(var(--col-w) - 28px);
-    }
-  }
-
-  /* ---------- 폴드 가로(860~1149px): 슬림 컬럼 + 캐릭터 좌측 정렬 ---------- */
-  @media (min-width: 860px) and (max-width: 1149px) {
-    :root { --col-w: min(460px, 40vw); }
-    .bg-layer { background-size: auto 100%; background-position: left center; }
-    /* 40vw 슬림 컬럼(884px에서 약 317px)에서도 제목+배지+KR|EN이 한 줄에 들어가도록 컴팩트 조정 */
-    .header-top { gap: 6px 8px; }
-    .title-row { gap: 6px; }
-    .title { font-size: 16.5px; }
-    .store-pill { font-size: 10px; padding: 2px 7px; }
-    .lang-btn { padding: 6px 9px; }
-  }
-
-  /* ---------- 모바일/폴드(<860px): 고정 바텀시트 + 고정 상단 헤더 + 리스트만 내부 스크롤 ---------- */
-  @media (max-width: 859px) {
-    /* 바깥 문서 스크롤 잠금: 시트가 배경 위로 올라가 그림을 가리지 않게 함 */
-    html, body { height: 100vh; height: 100dvh; overflow: hidden; }
-    body { overflow-x: hidden; }
-    .bg-layer { background-position: center 18%; }
-    .bg-overlay {
-      background: linear-gradient(180deg, rgba(8,12,26,0.62) 0%, rgba(8,12,26,0.38) 8%, rgba(8,12,26,0.10) 18%, rgba(8,12,26,0) 26%);
-    }
-    .wrap {
-      display: block;
-      width: 100%;
-      max-width: none;
-      margin: 0;
-      padding: 0;
-    }
-    .header {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      z-index: 20;
-      margin: 0;
-      padding: calc(env(safe-area-inset-top) + 8px) 14px 9px;
-      background: rgba(10,15,32,0.56);
-      -webkit-backdrop-filter: blur(14px) saturate(130%);
-      backdrop-filter: blur(14px) saturate(130%);
-      border-bottom: 1px solid rgba(255,255,255,0.08);
-    }
-    .header .subtitle { font-size: 11.5px; margin-top: 3px; }
-    /* 모바일 헤더 한 줄 정렬: 제목+배지+KR|EN */
-    .header-top { gap: 6px 8px; }
-    .title-row { gap: 6px; }
-    .title { font-size: 19px; }
-    .store-pill { font-size: 10.5px; padding: 3px 7px; }
-    .lang-btn { padding: 6px 8px; }
-    .sheet {
-      display: flex;
-      flex-direction: column;
-      /* 화면에 고정: 쿠폰을 스크롤해도 시트가 움직이지 않아 위쪽 그림을 절대 가리지 않음 */
-      position: fixed;
-      left: 0;
-      right: 0;
-      top: 54vh;
-      top: 54svh;
-      bottom: 0;
-      width: 100%;
-      margin: 0;
-      min-height: 0;
-      overflow: hidden;
-      padding: 10px 14px 0;
-      border-radius: 22px 22px 0 0;
-      border-top: 1px solid rgba(255,255,255,0.16);
-      background: rgba(18,26,48,0.86);
-      -webkit-backdrop-filter: blur(18px) saturate(140%);
-      backdrop-filter: blur(18px) saturate(140%);
-      box-shadow: 0 -14px 44px rgba(3,7,18,0.45);
-    }
-    .sheet::before { display: none; }
-    .tip-bar { display: none; }
-    .tip-mobile-only { display: block; }
-    .sticky-nav {
-      order: 1;
-      flex: 0 0 auto;
-      position: static;
-      z-index: auto;
-      margin: 0;
-      padding: 0 0 8px;
-      background: transparent;
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-    }
-    .use-tip { order: 2; flex: 0 0 auto; margin: 0 0 6px; }
-    /* USE TIP 펼침: 목록이 길어져도 시트 전체를 잡아먹지 않도록 자체 스크롤 */
-    .use-tip[open] .use-tip-list {
-      max-height: 20vh;
-      overflow-y: auto;
-      overscroll-behavior: contain;
-    }
-    /* 카드 목록이 유일한 스크롤 영역: 한 장씩 스냅 */
-    .list {
-      order: 3;
-      flex: 1 1 auto;
-      min-height: 0;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      overscroll-behavior: contain;
-      scroll-snap-type: y proximity;
-      padding: 4px 0 calc(64px + env(safe-area-inset-bottom)); /* 하단 고지문 바(약 49px)가 마지막 카드를 가리지 않도록 */
-    }
-    .list .card {
-      flex: 0 0 auto;
-      scroll-snap-align: start;
-    }
-    /* 시트가 이미 86% 불투명 + blur 이므로 내부 카드의 중첩 blur 는 생략(저사양 안드로이드 성능 방어) */
-    .sheet .card,
-    .sheet .use-tip,
-    .sheet .empty {
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-    }
-    .bottom-bar {
-      background: rgba(11,16,32,0.8);
+    html.force-mobile .bottom-bar {
+      border-left: 1px solid var(--line);
+      border-right: 1px solid var(--line);
     }
   }
 
@@ -801,15 +901,16 @@
     .title-row { flex-wrap: wrap; row-gap: 4px; }
     .title { font-size: 18px; }
     .store-pill { font-size: 10px; padding: 2px 8px; }
+    /* Use Tip 행: 버튼을 살짝 줄여 280px에서도 한 줄 유지 */
+    .use-tip summary { padding-right: 82px; font-size: 12.5px; }
+    .view-mode-btn { top: 8px; right: 8px; min-height: 28px; padding: 4px 9px; font-size: 11.5px; }
   }
 
   /* blur 미지원(구형 안드로이드·중국산 웹뷰) 시 헤더/하단바를 더 불투명하게 */
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    @media (max-width: 859px) {
-      .header { background: rgba(9,13,26,0.86); }
-      .bottom-bar { background: rgba(9,13,26,0.93); }
-      .sheet { background: rgba(18,26,48,0.95); }
-    }
+    html.force-mobile .header { background: rgba(9,13,26,0.86); }
+    html.force-mobile .bottom-bar { background: rgba(9,13,26,0.93); }
+    html.force-mobile .sheet { background: rgba(18,26,48,0.95); }
   }
 </style>
 </head>
@@ -855,18 +956,21 @@
 
     <div class="list" id="list"></div>
 
-    <details class="use-tip" id="use-tip">
-      <summary>
-        <span data-i18n="useTipLabel">💡 USE TIP</span>
-        <span class="chev" aria-hidden="true">▾</span>
-      </summary>
-      <ul class="use-tip-list">
-        <li class="tip-mobile-only" data-i18n-html="tipBar"><strong>🌐 웹쿠폰 전용:</strong> 코드 박스를 한 번 탭하면 <strong>자동 복사 + 공식 스토어 열기</strong>가 돼요.</li>
-        <li data-i18n-html="useTip1"><strong>웹 입력이 안 될 때:</strong> 인게임 <code>[프로필 → 설정 → 선물 코드]</code>에서 직접 입력해 주세요.</li>
-        <li data-i18n-html="useTip2"><strong>사용·삭제 표시는 개인별 저장:</strong> 각자 기기(브라우저 <code>localStorage</code>)에 따로 저장되어 다른 사람 화면에는 영향이 없습니다.</li>
-        <li data-i18n-html="useTip3">사용하던 브라우저에서 계속 접속해야 사용 체크 기록이 유지돼요.</li>
-      </ul>
-    </details>
+    <div class="tip-row">
+      <details class="use-tip" id="use-tip">
+        <summary>
+          <span data-i18n="useTipLabel">💡 Use Tip</span>
+          <span class="chev" aria-hidden="true">▾</span>
+        </summary>
+        <ul class="use-tip-list">
+          <li class="tip-mobile-only" data-i18n-html="tipBar"><strong>🌐 웹쿠폰 전용:</strong> 코드 박스를 한 번 탭하면 <strong>자동 복사 + 공식 스토어 열기</strong>가 돼요.</li>
+          <li data-i18n-html="useTip1"><strong>웹 입력이 안 될 때:</strong> 인게임 <code>[프로필 → 설정 → 선물 코드]</code>에서 직접 입력해 주세요.</li>
+          <li data-i18n-html="useTip2"><strong>사용·삭제 표시는 개인별 저장:</strong> 각자 기기(브라우저 <code>localStorage</code>)에 따로 저장되어 다른 사람 화면에는 영향이 없습니다.</li>
+          <li data-i18n-html="useTip3">사용하던 브라우저에서 계속 접속해야 사용 체크 기록이 유지돼요.</li>
+        </ul>
+      </details>
+      <button type="button" class="view-mode-btn" id="viewModeBtn" onclick="toggleViewMode()" aria-label="모바일 화면으로 전환">모바일</button>
+    </div>
     </div>
   </div>
 
@@ -882,6 +986,7 @@ const STORAGE_KEY = "topheroes_used_codes_v1";
 const DEL_PREFIX = "th_del_";
 const LANG_KEY = "th_lang";
 const BG_KEY = "th_bg_idx";
+const VIEW_KEY = "th_view_mode"; // "mobile" | "desktop" (미저장 = 뷰포트 자동)
 // 폴백용 기본 배경 (manifest.json을 못 읽었을 때만 사용)
 const BG_IMAGES = [
   "./assets/bg/bg-1.webp",
@@ -976,7 +1081,11 @@ const I18N = {
     toastWeb: "{code} 복사됨 · 공식 스토어 열기",
     toastWebFail: "{code} · 복사가 안 됐어요. 코드를 길게 눌러 복사해 주세요",
     unofficialNotice: "본 사이트는 비공식 팬 운영 쿠폰 정보 공유 페이지이며, 게임 운영사와 관련이 없습니다",
-    useTipLabel: "💡 USE TIP",
+    useTipLabel: "💡 Use Tip",
+    viewDesktop: "데스크톱",
+    viewMobile: "모바일",
+    viewToDesktop: "데스크톱 화면으로 전환",
+    viewToMobile: "모바일 화면으로 전환",
     useTip1: "<strong>웹 입력이 안 될 때:</strong> 인게임 <code>[프로필 → 설정 → 선물 코드]</code>에서 직접 입력해 주세요.",
     useTip2: "<strong>사용·삭제 표시는 개인별 저장:</strong> 각자 기기(브라우저 <code>localStorage</code>)에 따로 저장되어 다른 사람 화면에는 영향이 없습니다.",
     useTip3: "사용하던 브라우저에서 계속 접속해야 사용 체크 기록이 유지돼요."
@@ -1009,7 +1118,11 @@ const I18N = {
     toastWeb: "{code} copied · Opening official store",
     toastWebFail: "{code} · Copy failed. Press and hold the code to copy it",
     unofficialNotice: "This is an unofficial fan-run coupon sharing page and is not affiliated with the game developer.",
-    useTipLabel: "💡 USE TIP",
+    useTipLabel: "💡 Use Tip",
+    viewDesktop: "Desktop",
+    viewMobile: "Mobile",
+    viewToDesktop: "Switch to desktop view",
+    viewToMobile: "Switch to mobile view",
     useTip1: "<strong>If web redemption doesn't work:</strong> Enter the code in-game at <code>[Profile → Settings → Gift Code]</code>.",
     useTip2: "<strong>Used / Delete is personal:</strong> Saved only on your device (<code>localStorage</code>), so it never affects other visitors.",
     useTip3: "Keep opening from the same browser to keep your used marks."
@@ -1041,6 +1154,67 @@ function detectLang() {
   } catch (e) {}
   const nav = String(navigator.language || "").toLowerCase();
   return nav.indexOf("ko") === 0 ? "ko" : "en";
+}
+
+/* ---------- 화면 모드(데스크톱 ↔ 모바일) 전환 ----------
+   기본(미저장)은 뷰포트 자동: <860px 모바일 / ≥860px 데스크톱.
+   버튼을 누르면 반대 모드로 강제하고 localStorage(th_view_mode)에 저장.
+   다시 누르면 자동으로 돌아오면 저장값을 지워 해상도에 맞춰 따라가게 한다. */
+function getViewOverride() {
+  try {
+    const v = localStorage.getItem(VIEW_KEY);
+    return (v === "desktop" || v === "mobile") ? v : null;
+  } catch (e) { return null; }
+}
+
+function autoViewMode() {
+  const small = (window.matchMedia ? window.matchMedia("(max-width: 859px)").matches : window.innerWidth < 860);
+  return small ? "mobile" : "desktop";
+}
+
+function currentViewMode() {
+  return document.documentElement.classList.contains("force-mobile") ? "mobile" : "desktop";
+}
+
+function applyViewMode(mode) {
+  const html = document.documentElement;
+  html.classList.toggle("force-mobile", mode === "mobile");
+  html.classList.toggle("force-desktop", mode !== "mobile");
+  updateViewModeBtn();
+}
+
+function syncViewMode() {
+  applyViewMode(getViewOverride() || autoViewMode());
+}
+
+function setViewMode(mode) {
+  if (mode !== "mobile" && mode !== "desktop") return;
+  applyViewMode(mode);
+  try {
+    if (mode === autoViewMode()) localStorage.removeItem(VIEW_KEY);
+    else localStorage.setItem(VIEW_KEY, mode);
+  } catch (e) {}
+}
+
+function toggleViewMode() {
+  setViewMode(currentViewMode() === "mobile" ? "desktop" : "mobile");
+}
+
+// 버튼에는 지금 모드의 반대(전환했을 때 보게 될 모드)만 표시한다.
+function updateViewModeBtn() {
+  const btn = document.getElementById("viewModeBtn");
+  if (!btn) return;
+  const target = currentViewMode() === "mobile" ? "desktop" : "mobile";
+  btn.textContent = t(target === "desktop" ? "viewDesktop" : "viewMobile");
+  const label = t(target === "desktop" ? "viewToDesktop" : "viewToMobile");
+  btn.setAttribute("aria-label", label);
+  btn.setAttribute("title", label);
+}
+
+function onViewportChange() {
+  // 강제 모드가 저장돼 있으면 뷰포트가 바뀌어도 그대로 유지
+  if (getViewOverride()) return;
+  applyViewMode(autoViewMode());
 }
 
 // Always use the universal store root so the store auto-detects language/region.
@@ -1079,6 +1253,7 @@ function applyI18n() {
     btn.classList.toggle("active", active);
     btn.setAttribute("aria-pressed", active ? "true" : "false");
   });
+  updateViewModeBtn();
   updateSubtitle();
 }
 
@@ -1304,7 +1479,15 @@ function render() {
 }
 
 async function init() {
+  syncViewMode();
   applyI18n();
+  try {
+    const mq = window.matchMedia ? window.matchMedia("(max-width: 859px)") : null;
+    if (mq) {
+      if (typeof mq.addEventListener === "function") mq.addEventListener("change", onViewportChange);
+      else if (typeof mq.addListener === "function") mq.addListener(onViewportChange);
+    }
+  } catch (e) {}
   try {
     const res = await fetch(`./coupons.json?v=${Date.now()}`, { cache: "no-store" });
     if (!res.ok) throw new Error("fetch failed");
