@@ -54,6 +54,7 @@
       "code": "DANA1223",
       "type": "web",
       "expiresAt": "2027-01-05",
+      "expiresAtIso": "2027-01-05T23:59:59+07:00",
       "expiryLabel": "~2027.01.05 (WIB 23:59)",
       "reward": "",
       "note": "12/23 신규 확인(loot.hk·MEmu) · 한국시간 1/6 01:59 마감 · 공식 스토어(안 되면 인게임 시도)"
@@ -70,6 +71,7 @@
       "code": "TNGeWallet",
       "type": "web",
       "expiresAt": "2027-01-03",
+      "expiresAtIso": "2027-01-03T23:59:59+08:00",
       "expiryLabel": "~2027.01.03 (UTC+8 23:59)",
       "reward": "",
       "note": "12/22 신규 확인 · 한국시간 1/4 00:59 마감 · 공식 스토어(안 되면 인게임 시도)"

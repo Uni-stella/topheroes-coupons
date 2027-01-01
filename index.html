@@ -1167,24 +1167,24 @@ function restoreAllDeleted() {
 }
 
 function getTodayKst() {
-  const now = new Date();
-  const utc = now.getTime() + now.getTimezoneOffset() * 60000;
-  const kst = new Date(utc + 9 * 3600000);
-  return kst.toISOString().slice(0, 10);
+  return new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
 }
 
 function isExpired(c) {
+  if (c.expiresAtIso) {
+    const deadline = Date.parse(c.expiresAtIso);
+    if (!Number.isNaN(deadline)) return Date.now() > deadline;
+  }
   if (!c.expiresAt) return false;
   return c.expiresAt < getTodayKst();
 }
 
 function daysLeft(expiresAt) {
   if (!expiresAt) return null;
-  const todayStr = getTodayKst();
-  const [ty, tm, td] = todayStr.split("-").map(Number);
+  const [ty, tm, td] = getTodayKst().split("-").map(Number);
   const [ey, em, ed] = expiresAt.split("-").map(Number);
-  const today = new Date(ty, tm - 1, td);
-  const target = new Date(ey, em - 1, ed);
+  const today = Date.UTC(ty, tm - 1, td);
+  const target = Date.UTC(ey, em - 1, ed);
   return Math.round((target - today) / 86400000);
 }
 
