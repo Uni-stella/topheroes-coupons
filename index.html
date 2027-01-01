@@ -514,11 +514,12 @@
     gap: 6px;
   }
   .game-id-input {
-    /* 13자리 게임 ID가 꽉 차는 폭까지만 키워 오른쪽 빈 여백 제거 (ch = 숫자 1칸 폭) */
-    flex: 1 1 120px;
+    /* 13자리 게임 ID가 꽉 차는 폭까지만 키워 오른쪽 빈 여백 제거 (ch = 숫자 1칸 폭).
+       flex-basis도 13자리 폭에 가깝게 둬서, 한 줄에 다 못 들어가면 버튼이 다음 줄로 깔끔히 내려가게 함 */
+    flex: 1 1 140px;
     min-width: 0;
     width: auto;
-    max-width: calc(13ch + 30px);
+    max-width: calc(13ch + 28px);
     background: rgba(255, 255, 255, 0.08);
     border: 1px solid var(--line);
     border-radius: 10px;
@@ -577,6 +578,17 @@
   /* iOS에서 입력 시 화면 확대 방지(16px) */
   @media (max-width: 859px) {
     .game-id-input { font-size: 16px; }
+  }
+  /* EN은 문구가 더 길어 좁은 폰 폭에서는 촘촘한 크기 적용 */
+  @media (max-width: 430px) {
+    html[lang="en"] .game-id-input { padding-left: 8px; padding-right: 8px; }
+    html[lang="en"] .game-id-row { gap: 5px; }
+    html[lang="en"] .game-id-btn { padding: 0 7px; font-size: 11px; }
+  }
+  @media (max-width: 389px) {
+    .game-id-input { padding-left: 8px; padding-right: 8px; }
+    .game-id-row { gap: 5px; }
+    .game-id-btn { padding: 0 7px; font-size: 11px; }
   }
   html.force-mobile .game-id-input { font-size: 16px; }
   .bottom-bar {
@@ -982,9 +994,9 @@
     .toggles { gap: 6px; }
     .toggle-lbl { gap: 4px; }
     .view-mode-btn { min-height: 26px; padding: 3px 8px; font-size: 11px; }
-    /* 280px 커버: 입력칸은 한 줄 전체, 버튼 두 개는 다음 줄에 나란히 */
-    .game-id-input { flex-basis: 100%; max-width: none; }
-    .game-id-btn { padding: 0 9px; font-size: 11.5px; }
+    /* 280px 커버: 입력칸은 13자리 폭 그대로 두고, 버튼 두 개는 다음 줄에 나란히 */
+    .game-id-row { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 5px; }
+    .game-id-input { grid-column: 1 / -1; flex: none; width: calc(13ch + 28px); max-width: 100%; }
   }
 
   /* blur 미지원(구형 안드로이드·중국산 웹뷰) 시 헤더/하단바를 더 불투명하게 */
