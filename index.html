@@ -831,16 +831,25 @@ const STORAGE_KEY = "topheroes_used_codes_v1";
 const DEL_PREFIX = "th_del_";
 const LANG_KEY = "th_lang";
 const BG_KEY = "th_bg_idx";
+// 폴백용 기본 배경 (manifest.json을 못 읽었을 때만 사용)
 const BG_IMAGES = [
   "./assets/bg/bg-1.webp",
   "./assets/bg/bg-2.webp",
   "./assets/bg/bg-3.webp",
   "./assets/bg/bg-4.webp"
 ];
+const BG_MANIFEST_URL = "./assets/bg/manifest.json";
 
-// 페이지를 열 때마다 다음 배경으로 (localStorage 실패 시 랜덤)
-function applyBackground() {
-  const n = BG_IMAGES.length;
+// 페이지를 열 때마다 다음 배경으로 (localStorage 실패 시 랜덤). 이미지 수 N은 manifest.json에 따라 동적으로 결정
+function applyBackground(list) {
+  const layer = document.getElementById("bg-layer");
+  const imgs = Array.isArray(list) ? list.filter(p => typeof p === "string" && p) : [];
+  const n = imgs.length;
+  if (n === 0) {
+    // 배경이 0장이면 다크 프로스트 배경(#0b1020)만 남김
+    if (layer) layer.style.backgroundImage = "none";
+    return;
+  }
   let idx;
   try {
     const raw = localStorage.getItem(BG_KEY);
@@ -850,12 +859,42 @@ function applyBackground() {
   } catch (e) {
     idx = Math.floor(Math.random() * n);
   }
-  const layer = document.getElementById("bg-layer");
-  if (layer) layer.style.backgroundImage = "url(\"" + BG_IMAGES[idx] + "\")";
-  // 다음 배경은 미리 받아 두어 새로고침 시 깜빡임 최소화
-  try { const pre = new Image(); pre.src = BG_IMAGES[(idx + 1) % n]; } catch (e) {}
+  if (layer) {
+    layer.style.animation = "none";
+    layer.style.backgroundImage = "url(\"" + imgs[idx] + "\")";
+    // 페이드 인은 실제 배경이 정해진 뒤 한 번만
+    void layer.offsetWidth;
+    layer.style.animation = "";
+  }
+  // 다음 배경은 미리 받아 두어 새로고침 시 깜빡임 최소화 (1장뿐이면 프리로드 불필요)
+  if (n > 1) {
+    try { const pre = new Image(); pre.src = imgs[(idx + 1) % n]; } catch (e) {}
+  }
 }
-applyBackground();
+
+// 동적 N장 배경 목록: manifest.json 먼저 시도 → 실패/오프라인 시 기존 4장으로 폴백
+(function loadBackgrounds() {
+  let settled = false;
+  const useFallback = () => {
+    if (settled) return;
+    settled = true;
+    applyBackground(BG_IMAGES);
+  };
+  try {
+    fetch(BG_MANIFEST_URL + "?t=" + Date.now(), { cache: "no-store" })
+      .then(r => { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+      .then(data => {
+        if (!data || !Array.isArray(data.images)) throw new Error("bad manifest");
+        // 같은 사이트 상대 경로 ./assets/bg/... 만 허용
+        const safe = data.images.filter(p => typeof p === "string" && /^\.\/assets\/bg\/[A-Za-z0-9._-]+$/.test(p));
+        settled = true;
+        applyBackground(safe);
+      })
+      .catch(useFallback);
+  } catch (e) { useFallback(); }
+  // fetch가 응답 없이 멈춰도 배경이 비어 보이지 않도록 3초 뒤 폴백
+  setTimeout(useFallback, 3000);
+})();
 
 const I18N = {
   ko: {
