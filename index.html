@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#0b1020" />
+<meta name="color-scheme" content="dark" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="탑히어로즈 쿠폰" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+<title>탑히어로즈 쿠폰</title>
+<style>
+  :root {
+    --bg: #0b1020;
+    --card: rgba(18, 26, 48, 0.78);
+    --ink: #f4f7ff;
+    --muted: #b9c5dd;
+    --line: rgba(255, 255, 255, 0.14);
+    --web: #9ec5ff;
+    --web-bg: rgba(59, 130, 246, 0.24);
+    --ok: #34d399;
+    --warn: #fcd34d;
+    --warn-bg: rgba(245, 158, 11, 0.22);
+    --exp: #fca5a5;
+    --exp-bg: rgba(239, 68, 68, 0.22);
+    --tap: rgba(79, 70, 229, 0.32);
+    --tap-border: rgba(165, 180, 252, 0.52);
+    --tap-ink: #3730a3;
+    --glass-blur: blur(10px);
+    --glass-shadow: 0 8px 24px rgba(3, 7, 18, 0.35);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  /* 배경은 html에만 칠해 body 배경이 배경 레이어를 덮지 않게 함 */
+  html {
+    background: var(--bg);
+    color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    color: var(--ink);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  }
+  /* 겨울 배경 레이어: fixed div (iOS Safari의 background-attachment: fixed 버그 회피) */
+  .bg-layer {
+    position: fixed;
+    inset: 0;
+    bottom: auto;
+    width: 100%;
+    height: 100vh;
+    height: 100lvh; /* 주소창 표시/숨김에도 배경이 점프하지 않도록 (미지원 구형 웹뷰는 100vh 사용) */
+    z-index: -2;
+    pointer-events: none;
+    background-color: #0b1020;
+    background-size: cover;
+    background-position: center 22%;
+    background-repeat: no-repeat;
+    animation: bgFade 0.6s ease-out both;
+  }
+  @keyframes bgFade { from { opacity: 0; } to { opacity: 1; } }
+  .bg-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(11,16,32,0.45) 0%, rgba(11,16,32,0.62) 100%);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bg-layer { animation: none; }
+  }
+  /* 데스크톱(≥860px)에서는 display:contents 로 .wrap 의 flex 자식처럼 동작 (기존 레이아웃 그대로) */
+  .sheet { display: contents; }
+  .tip-mobile-only { display: none; }
+  .wrap {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: calc(14px + env(safe-area-inset-top)) 14px calc(150px + env(safe-area-inset-bottom));
+  }
+  .header {
+    margin-bottom: 12px;
+  }
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+  }
+  .title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+    min-width: 0;
+    color: #fff;
+    text-shadow: 0 2px 12px rgba(4, 8, 20, 0.6);
+  }
+  .lang-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+    padding: 2px;
+    background: rgba(18, 26, 48, 0.72);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    margin-left: auto;
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+  }
+  .lang-btn {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+    line-height: 1;
+    padding: 6px 11px;
+    min-height: 30px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .lang-btn.active {
+    background: var(--ink);
+    color: #0b1020;
+  }
+  .subtitle {
+    margin: 4px 0 0;
+    font-size: 12.5px;
+    color: #d3ddf1;
+    line-height: 1.45;
+    text-shadow: 0 1px 8px rgba(4, 8, 20, 0.7);
+  }
+  .tip-bar {
+    background: rgba(18, 26, 48, 0.78);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 11px 13px;
+    margin-bottom: 12px;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: #dbe3f4;
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    box-shadow: var(--glass-shadow);
+  }
+  .tip-bar strong { color: var(--ink); }
+  .sticky-nav {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(11, 16, 32, 0.55);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    padding: 8px 0 10px;
+    margin: 0 -2px;
+  }
+  .controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: #d3ddf1;
+    padding: 0 2px;
+  }
+  .toggles {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .toggle-lbl {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 600;
+    cursor: pointer;
+    min-height: 28px;
+  }
+  .toggle-lbl input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+  }
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 12px;
+    box-shadow: var(--glass-shadow);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    transition: opacity 0.15s ease, border-color 0.15s ease;
+  }
+  .card.used { opacity: 0.56; }
+  .card.expired {
+    background: rgba(15, 21, 38, 0.82);
+    border-style: dashed;
+    opacity: 0.72;
+  }
+  .card.just-copied {
+    border-color: var(--ok);
+    box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.3);
+  }
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 9px;
+  }
+  .badges {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .badge {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 7px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+  .badge.web { background: var(--web-bg); color: var(--web); }
+  .badge.dday { background: var(--warn-bg); color: var(--warn); }
+  .badge.exp { background: rgba(255, 255, 255, 0.12); color: #d3dcef; }
+  .badge.dead { background: var(--exp-bg); color: var(--exp); }
+  .card-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .mini-btn {
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.1);
+    color: #dbe4f7;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 5px 9px;
+    border-radius: 8px;
+    cursor: pointer;
+    min-height: 30px;
+  }
+  .card.used .used-btn {
+    background: var(--ink);
+    color: #0b1020;
+    border-color: var(--ink);
+  }
+  .del-btn {
+    border-color: rgba(248, 113, 113, 0.5);
+    color: var(--exp);
+  }
+  .restore-btn {
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.12);
+    color: #e5ecff;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  /* 핵심: 복사 버튼 없이 코드 영역 자체를 한 번 탭 -> 즉시 복사 + 공식 스토어 이동 */
+  .tap-zone {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    text-align: left;
+    text-decoration: none;
+    background: var(--tap);
+    border: 1.5px solid var(--tap-border);
+    border-radius: 12px;
+    padding: 13px 14px;
+    cursor: pointer;
+    color: var(--ink);
+    min-height: 54px;
+    transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+  .tap-zone:active {
+    transform: scale(0.985);
+    background: rgba(99, 102, 241, 0.46);
+  }
+  .card.expired .tap-zone {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.14);
+  }
+  .code-text {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.35px;
+    color: #ffffff;
+    word-break: break-all;
+  }
+  .card.expired .code-text,
+  .card.expired .reward {
+    text-decoration: line-through;
+    color: #93a0ba;
+  }
+  .tap-hint {
+    flex-shrink: 0;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--tap-ink);
+    background: rgba(255, 255, 255, 0.88);
+    padding: 5px 8px;
+    border-radius: 8px;
+    white-space: nowrap;
+  }
+  .card.expired .tap-hint { color: #4b5563; background: rgba(255,255,255,0.6); }
+  .reward {
+    margin-top: 9px;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: #e6ecfb;
+    background: rgba(255, 255, 255, 0.07);
+    border-radius: 9px;
+    padding: 8px 10px;
+  }
+  .reward.unknown {
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .note {
+    margin-top: 6px;
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+  .empty {
+    text-align: center;
+    padding: 36px 16px;
+    color: var(--muted);
+    font-size: 13.5px;
+    background: rgba(18, 26, 48, 0.72);
+    border: 1px dashed var(--line);
+    border-radius: 14px;
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+  }
+  .use-tip {
+    margin-top: 14px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 0 13px;
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    box-shadow: var(--glass-shadow);
+  }
+  .use-tip summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    padding: 12px 0;
+    min-height: 44px;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--ink);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .use-tip summary::-webkit-details-marker { display: none; }
+  .use-tip .chev {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 800;
+    transition: transform 0.15s ease;
+  }
+  .use-tip[open] .chev { transform: rotate(180deg); }
+  .use-tip-list {
+    margin: 0;
+    padding: 0 0 12px;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .use-tip-list li {
+    position: relative;
+    padding-left: 14px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: #d6dff1;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .use-tip-list li::before {
+    content: "•";
+    position: absolute;
+    left: 1px;
+    top: 0;
+    color: var(--web);
+    font-weight: 800;
+  }
+  .use-tip-list li + li {
+    border-top: 1px dashed var(--line);
+    padding-top: 8px;
+  }
+  .use-tip-list strong { color: var(--ink); }
+  .use-tip-list code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 11.5px;
+    background: rgba(255, 255, 255, 0.12);
+    padding: 1px 5px;
+    border-radius: 5px;
+    color: #eef3ff;
+    white-space: nowrap;
+  }
+  .bottom-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    padding: 8px 14px calc(10px + env(safe-area-inset-bottom));
+    background: rgba(11, 16, 32, 0.72);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid var(--line);
+  }
+  .bottom-link {
+    display: block;
+    max-width: 532px;
+    margin: 0 auto;
+    text-align: center;
+    text-decoration: none;
+    background: #3b82f6;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 800;
+    padding: 13px 16px;
+    border-radius: 12px;
+  }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(126px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(16px);
+    max-width: calc(100vw - 28px);
+    background: rgba(248, 250, 255, 0.96);
+    color: #0b1020;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 10px 15px;
+    border-radius: 999px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+    z-index: 40;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ---------- 반응형: 태블릿 / 폴드 펼친 화면 (2열 그리드) ---------- */
+  @media (min-width: 700px) {
+    .wrap {
+      max-width: 880px;
+    }
+    .list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      align-items: stretch;
+    }
+    .list .card {
+      margin-bottom: 0;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+    .list .empty {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* ---------- 반응형: 데스크톱 PC (3열 그리드) ---------- */
+  @media (min-width: 1100px) {
+    .wrap {
+      max-width: 1180px;
+    }
+    .list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .bottom-bar {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .bottom-bar .bottom-link {
+      width: 100%;
+      max-width: 560px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+  }
+
+  /* ---------- 데스크톱 PC: 전체 고정 배경 + 우측 460px 쿠폰 독립 스크롤 ---------- */
+  @media (min-width: 860px) {
+    :root { --col-w: min(460px, 48vw); }
+    html, body { height: 100vh; overflow: hidden; }
+    body { display: flex; flex-direction: column; align-items: flex-end; }
+    .bg-layer { background-position: center 20%; }
+    .bg-overlay {
+      background: linear-gradient(90deg, rgba(11,16,32,0.08) 0%, rgba(11,16,32,0.18) 52%, rgba(11,16,32,0.55) 100%);
+    }
+    .wrap {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: var(--col-w);
+      max-width: none;
+      height: auto;
+      margin: 0 0 0 auto;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: rgba(11,16,32,0.6);
+      -webkit-backdrop-filter: blur(20px) saturate(130%);
+      backdrop-filter: blur(20px) saturate(130%);
+      border-left: 1px solid rgba(255,255,255,0.12);
+      box-shadow: -18px 0 48px rgba(3,7,18,0.5);
+    }
+    .header { flex-shrink: 0; margin-bottom: 10px; padding: 16px 18px 0; }
+    .tip-bar {
+      flex-shrink: 0;
+      margin: 0 18px 10px;
+      background: rgba(18,26,48,0.66);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      box-shadow: none;
+    }
+    .sticky-nav {
+      position: static;
+      flex-shrink: 0;
+      margin: 0;
+      padding: 8px 18px 10px;
+      background: transparent;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .use-tip {
+      order: 1;
+      flex-shrink: 0;
+      margin: 10px 14px 4px 18px;
+      background: rgba(18,26,48,0.66);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      box-shadow: none;
+    }
+    .use-tip[open] .use-tip-list {
+      max-height: 30vh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-right: 4px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255,255,255,0.26) transparent;
+    }
+    .list {
+      order: 2;
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      grid-template-columns: none;
+      align-items: stretch;
+      gap: 10px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 12px 8px 18px 18px;
+      scrollbar-gutter: stable;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255,255,255,0.26) transparent;
+    }
+    .list::-webkit-scrollbar { width: 10px; }
+    .list::-webkit-scrollbar-track { background: transparent; }
+    .list::-webkit-scrollbar-thumb {
+      background: rgba(255,255,255,0.24);
+      border-radius: 999px;
+      border: 3px solid transparent;
+      background-clip: padding-box;
+    }
+    .list::-webkit-scrollbar-thumb:hover {
+      background: rgba(255,255,255,0.4);
+      border: 3px solid transparent;
+      background-clip: padding-box;
+    }
+    .list .card {
+      height: auto;
+      flex: 0 0 auto;
+      margin-bottom: 0;
+      background: rgba(18,26,48,0.72);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      box-shadow: 0 4px 16px rgba(3,7,18,0.28);
+    }
+    .list .card.expired { background: rgba(15,21,38,0.82); }
+    .list .empty {
+      background: rgba(18,26,48,0.66);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+    .bottom-bar {
+      position: static;
+      flex-shrink: 0;
+      width: var(--col-w);
+      display: block;
+      padding: 10px 16px calc(12px + env(safe-area-inset-bottom));
+      background: rgba(9,13,26,0.86);
+      -webkit-backdrop-filter: blur(20px);
+      backdrop-filter: blur(20px);
+      border-top: 1px solid var(--line);
+    }
+    .bottom-bar .bottom-link {
+      width: 100%;
+      max-width: none;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .toast {
+      left: calc(100% - var(--col-w) / 2);
+      bottom: calc(132px + env(safe-area-inset-bottom));
+      max-width: calc(var(--col-w) - 28px);
+    }
+  }
+
+  /* ---------- 모바일/폴드(<860px): 52vh 바텀시트 + 고정 상단 헤더 ---------- */
+  @media (max-width: 859px) {
+    body { overflow-x: hidden; }
+    .bg-layer { background-position: center 18%; }
+    .bg-overlay {
+      background: linear-gradient(180deg, rgba(8,12,26,0.62) 0%, rgba(8,12,26,0.38) 8%, rgba(8,12,26,0.10) 18%, rgba(8,12,26,0) 26%);
+    }
+    .wrap {
+      display: block;
+      width: 100%;
+      max-width: none;
+      margin: 0;
+      padding: 0;
+    }
+    .header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      margin: 0;
+      padding: calc(env(safe-area-inset-top) + 8px) 14px 9px;
+      background: rgba(10,15,32,0.56);
+      -webkit-backdrop-filter: blur(14px) saturate(130%);
+      backdrop-filter: blur(14px) saturate(130%);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .header .subtitle { font-size: 11.5px; margin-top: 3px; }
+    .sheet {
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      width: 100%;
+      margin: 52vh 0 0;
+      margin-top: 52vh;
+      margin-top: 52svh;
+      min-height: calc(100vh - 52vh);
+      min-height: calc(100lvh - 52svh);
+      padding: 0 14px calc(94px + env(safe-area-inset-bottom));
+      border-radius: 22px 22px 0 0;
+      border-top: 1px solid rgba(255,255,255,0.16);
+      background: rgba(18,26,48,0.86);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      backdrop-filter: blur(18px) saturate(140%);
+      box-shadow: 0 -14px 44px rgba(3,7,18,0.45);
+    }
+    .sheet::before {
+      content: "";
+      display: block;
+      flex: 0 0 auto;
+      width: 42px;
+      height: 4px;
+      margin: 8px auto 6px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.28);
+    }
+    .tip-bar { display: none; }
+    .tip-mobile-only { display: block; }
+    .sticky-nav {
+      order: 1;
+      position: static;
+      z-index: auto;
+      margin: 0;
+      padding: 0 0 8px;
+      background: transparent;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+    .use-tip { order: 2; margin: 0 0 6px; }
+    .list { order: 3; }
+    /* 시트가 이미 86% 불투명 + blur 이므로 내부 카드의 중첩 blur 는 생략(저사양 안드로이드 성능 방어) */
+    .sheet .card,
+    .sheet .use-tip,
+    .sheet .empty {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+    .bottom-bar {
+      background: rgba(11,16,32,0.8);
+      padding: 6px 14px calc(10px + env(safe-area-inset-bottom));
+    }
+    .bottom-bar .bottom-link { padding: 12px 16px; }
+  }
+
+  /* blur 미지원(구형 안드로이드·중국산 웹뷰) 시 헤더/하단바를 더 불투명하게 */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    @media (max-width: 859px) {
+      .header { background: rgba(9,13,26,0.86); }
+      .bottom-bar { background: rgba(9,13,26,0.93); }
+      .sheet { background: rgba(18,26,48,0.95); }
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="bg-layer" id="bg-layer" aria-hidden="true"></div>
+  <div class="bg-overlay" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="header">
+      <div class="header-top">
+        <h1 class="title" data-i18n="title">🎮 탑히어로즈 쿠폰</h1>
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button type="button" class="lang-btn active" id="lang-ko" data-lang="ko" onclick="setLang('ko')" aria-pressed="true">KR</button>
+          <button type="button" class="lang-btn" id="lang-en" data-lang="en" onclick="setLang('en')" aria-pressed="false">EN</button>
+        </div>
+      </div>
+      <p class="subtitle" id="updated-at">불러오는 중...</p>
+    </div>
+
+    <div class="sheet">
+    <div class="tip-bar" data-i18n-html="tipBar">
+      <strong>🌐 웹쿠폰 전용:</strong> 코드 박스를 한 번 탭하면 <strong>자동 복사 + 공식 스토어 열기</strong>가 돼요.
+    </div>
+
+    <div class="sticky-nav">
+      <div class="controls">
+        <span id="shown-count">표시 중 0개</span>
+        <div class="toggles">
+          <label class="toggle-lbl">
+            <input type="checkbox" id="hideExpired" checked onchange="render()" />
+            <span data-i18n="hideExpired">만료 숨기기</span>
+          </label>
+          <label class="toggle-lbl">
+            <input type="checkbox" id="hideUsed" onchange="render()" />
+            <span data-i18n="hideUsed">사용 숨기기</span>
+          </label>
+          <button type="button" class="restore-btn" id="restoreAllBtn" onclick="restoreAllDeleted()" style="display:none;">복구 (0)</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="list" id="list"></div>
+
+    <details class="use-tip" id="use-tip">
+      <summary>
+        <span data-i18n="useTipLabel">💡 USE TIP</span>
+        <span class="chev" aria-hidden="true">▾</span>
+      </summary>
+      <ul class="use-tip-list">
+        <li class="tip-mobile-only" data-i18n-html="tipBar"><strong>🌐 웹쿠폰 전용:</strong> 코드 박스를 한 번 탭하면 <strong>자동 복사 + 공식 스토어 열기</strong>가 돼요.</li>
+        <li data-i18n-html="useTip1"><strong>웹 입력이 안 될 때:</strong> 인게임 <code>[프로필 → 설정 → 선물 코드]</code>에서 직접 입력해 주세요.</li>
+        <li data-i18n-html="useTip2"><strong>사용·삭제 표시는 개인별 저장:</strong> 각자 기기(브라우저 <code>localStorage</code>)에 따로 저장되어 다른 사람 화면에는 영향이 없습니다.</li>
+        <li data-i18n-html="useTip3"><strong>아이폰 참고:</strong> Safari와 홈 화면 아이콘은 저장 공간이 분리되어 있으니 주로 쓰시는 쪽에서 체크해 주세요.</li>
+      </ul>
+    </details>
+    </div>
+  </div>
+
+  <div class="bottom-bar">
+    <a class="bottom-link" id="store-bottom-link" href="https://store.topheroes.com/" target="_blank" rel="noopener" data-i18n="bottomLink">🌐 공식 스토어 로그인·입력 페이지 열기 →</a>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+const STORE_BASE_URL = "https://store.topheroes.com/";
+const STORAGE_KEY = "topheroes_used_codes_v1";
+const DEL_PREFIX = "th_del_";
+const LANG_KEY = "th_lang";
+const BG_KEY = "th_bg_idx";
+const BG_IMAGES = [
+  "./assets/bg/bg-1.webp",
+  "./assets/bg/bg-2.webp",
+  "./assets/bg/bg-3.webp",
+  "./assets/bg/bg-4.webp"
+];
+
+// 페이지를 열 때마다 다음 배경으로 (localStorage 실패 시 랜덤)
+function applyBackground() {
+  const n = BG_IMAGES.length;
+  let idx;
+  try {
+    const raw = localStorage.getItem(BG_KEY);
+    const prev = raw === null ? -1 : parseInt(raw, 10);
+    idx = (prev >= 0 && prev < n) ? (prev + 1) % n : Math.floor(Math.random() * n);
+    localStorage.setItem(BG_KEY, String(idx));
+  } catch (e) {
+    idx = Math.floor(Math.random() * n);
+  }
+  const layer = document.getElementById("bg-layer");
+  if (layer) layer.style.backgroundImage = "url(\"" + BG_IMAGES[idx] + "\")";
+  // 다음 배경은 미리 받아 두어 새로고침 시 깜빡임 최소화
+  try { const pre = new Image(); pre.src = BG_IMAGES[(idx + 1) % n]; } catch (e) {}
+}
+applyBackground();
+
+const I18N = {
+  ko: {
+    pageTitle: "탑히어로즈 쿠폰",
+    title: "🎮 탑히어로즈 쿠폰",
+    loading: "불러오는 중...",
+    checking: "확인 중",
+    updatedAt: "최근 업데이트: {date} · 코드 탭 → 복사",
+    loadError: "쿠폰 데이터를 불러오지 못했어요.",
+    tipBar: "<strong>🌐 웹쿠폰 전용:</strong> 코드 박스를 한 번 탭하면 <strong>자동 복사 + 공식 스토어 열기</strong>가 돼요.",
+    hideExpired: "만료 숨기기",
+    hideUsed: "사용 숨기기",
+    restore: "복구 ({n})",
+    shownCount: "표시 중 {n}개",
+    empty: "표시할 쿠폰이 없어요. 위 필터를 풀어 보세요.",
+    typeWeb: "🌐 웹쿠폰",
+    expiredWith: "만료 ({x})",
+    endsToday: "오늘 마감",
+    expiryUnknown: "만료일 미공개",
+    tapOpenExpired: "만료 · 열기 →",
+    tapOpen: "탭 · 복사+스토어 →",
+    rewardUnknown: "보상 정보 미공개 (입력 후 우편함 확인)",
+    useBtn: "사용",
+    usedBtn: "사용됨 ✓",
+    deleteBtn: "삭제",
+    toastWeb: "{code} 복사됨 · 공식 스토어 열기",
+    bottomLink: "🌐 공식 스토어 로그인·입력 페이지 열기 →",
+    useTipLabel: "💡 USE TIP",
+    useTip1: "<strong>웹 입력이 안 될 때:</strong> 인게임 <code>[프로필 → 설정 → 선물 코드]</code>에서 직접 입력해 주세요.",
+    useTip2: "<strong>사용·삭제 표시는 개인별 저장:</strong> 각자 기기(브라우저 <code>localStorage</code>)에 따로 저장되어 다른 사람 화면에는 영향이 없습니다.",
+    useTip3: "<strong>아이폰 참고:</strong> Safari와 홈 화면 아이콘은 저장 공간이 분리되어 있으니 주로 쓰시는 쪽에서 체크해 주세요."
+  },
+  en: {
+    pageTitle: "Top Heroes Coupons",
+    title: "🎮 Top Heroes Coupons",
+    loading: "Loading...",
+    checking: "checking…",
+    updatedAt: "Updated: {date} · Tap a code to copy",
+    loadError: "Couldn't load coupon data.",
+    tipBar: "<strong>🌐 Web coupons only:</strong> Tap a code box once to <strong>copy it and open the official store</strong>.",
+    hideExpired: "Hide expired",
+    hideUsed: "Hide used",
+    restore: "Restore ({n})",
+    shownCount: "Showing {n}",
+    empty: "No coupons to show. Try clearing the filters above.",
+    typeWeb: "🌐 Web",
+    expiredWith: "Expired ({x})",
+    endsToday: "Ends today",
+    expiryUnknown: "No expiry listed",
+    tapOpenExpired: "Expired · Open →",
+    tapOpen: "Tap · Copy + Store →",
+    rewardUnknown: "Reward not revealed (check your mailbox after redeeming)",
+    useBtn: "Use",
+    usedBtn: "Used ✓",
+    deleteBtn: "Delete",
+    toastWeb: "{code} copied · Opening official store",
+    bottomLink: "🌐 Open Official Store · Login & Redeem →",
+    useTipLabel: "💡 USE TIP",
+    useTip1: "<strong>If web redemption doesn't work:</strong> Enter the code in-game at <code>[Profile → Settings → Gift Code]</code>.",
+    useTip2: "<strong>Used / Delete is personal:</strong> Saved only on your device (<code>localStorage</code>), so it never affects other visitors.",
+    useTip3: "<strong>iPhone tip:</strong> Safari and the Home Screen icon keep separate storage — check off codes in whichever one you usually open."
+  }
+};
+
+let LANG = detectLang();
+let STORE_URL = STORE_BASE_URL;
+let COUPONS = [];
+let toastTimer = null;
+let dataReady = false;
+let lastUpdated = "";
+let loadFailed = false;
+
+function t(key) {
+  return (I18N[LANG] && I18N[LANG][key]) || I18N.ko[key] || key;
+}
+
+function fmt(key, vars) {
+  let s = t(key);
+  Object.keys(vars || {}).forEach(k => { s = s.split("{" + k + "}").join(vars[k]); });
+  return s;
+}
+
+function detectLang() {
+  try {
+    const saved = localStorage.getItem(LANG_KEY);
+    if (saved === "ko" || saved === "en") return saved;
+  } catch (e) {}
+  const nav = String(navigator.language || "").toLowerCase();
+  return nav.indexOf("ko") === 0 ? "ko" : "en";
+}
+
+// Always use the universal store root so the store auto-detects language/region.
+function normalizeStoreUrl(raw) {
+  try {
+    const u = new URL(String(raw || ""));
+    if (u.protocol === "https:" || u.protocol === "http:") return u.origin + "/";
+  } catch (e) {}
+  return STORE_BASE_URL;
+}
+
+function updateSubtitle() {
+  const el = document.getElementById("updated-at");
+  if (!el) return;
+  if (loadFailed) { el.textContent = t("loadError"); return; }
+  if (!dataReady) { el.textContent = t("loading"); return; }
+  el.textContent = fmt("updatedAt", { date: lastUpdated || t("checking") });
+}
+
+function applyI18n() {
+  document.documentElement.lang = LANG;
+  document.title = t("pageTitle");
+  const appleTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+  if (appleTitle) appleTitle.setAttribute("content", t("pageTitle"));
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    el.textContent = t(el.getAttribute("data-i18n"));
+  });
+  document.querySelectorAll("[data-i18n-html]").forEach(el => {
+    el.innerHTML = t(el.getAttribute("data-i18n-html"));
+  });
+  document.querySelectorAll(".lang-btn").forEach(btn => {
+    const active = btn.getAttribute("data-lang") === LANG;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-pressed", active ? "true" : "false");
+  });
+  updateSubtitle();
+}
+
+function setLang(lang) {
+  if (lang !== "ko" && lang !== "en") return;
+  LANG = lang;
+  try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
+  applyI18n();
+  if (dataReady) render();
+}
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
+}
+
+function copyTextSync(text) {
+  let ok = false;
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.setAttribute("readonly", "");
+  ta.style.position = "fixed";
+  ta.style.top = "-9999px";
+  ta.style.left = "-9999px";
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  ta.setSelectionRange(0, text.length);
+  try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+  document.body.removeChild(ta);
+
+  if (!ok && navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).catch(() => {});
+  }
+  return true;
+}
+
+function handleTapCode(code, el) {
+  copyTextSync(code);
+  const card = el.closest(".card");
+  if (card) {
+    card.classList.add("just-copied");
+    setTimeout(() => card.classList.remove("just-copied"), 1400);
+  }
+  showToast(fmt("toastWeb", { code }));
+}
+
+function isDeleted(code) {
+  try { return localStorage.getItem(DEL_PREFIX + code) === "1"; }
+  catch (e) { return false; }
+}
+
+function deleteCoupon(code) {
+  try { localStorage.setItem(DEL_PREFIX + code, "1"); } catch (e) {}
+  render();
+}
+
+function restoreAllDeleted() {
+  COUPONS.forEach(c => {
+    try { localStorage.removeItem(DEL_PREFIX + c.code); } catch (e) {}
+  });
+  render();
+}
+
+function getTodayKst() {
+  const now = new Date();
+  const utc = now.getTime() + now.getTimezoneOffset() * 60000;
+  const kst = new Date(utc + 9 * 3600000);
+  return kst.toISOString().slice(0, 10);
+}
+
+function isExpired(c) {
+  if (!c.expiresAt) return false;
+  return c.expiresAt < getTodayKst();
+}
+
+function daysLeft(expiresAt) {
+  if (!expiresAt) return null;
+  const todayStr = getTodayKst();
+  const [ty, tm, td] = todayStr.split("-").map(Number);
+  const [ey, em, ed] = expiresAt.split("-").map(Number);
+  const today = new Date(ty, tm - 1, td);
+  const target = new Date(ey, em - 1, ed);
+  return Math.round((target - today) / 86400000);
+}
+
+function loadUsed() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); }
+  catch (e) { return {}; }
+}
+
+function saveUsed(map) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(map)); } catch (e) {}
+}
+
+function toggleUsed(code) {
+  const used = loadUsed();
+  if (used[code]) delete used[code];
+  else used[code] = true;
+  saveUsed(used);
+  render();
+}
+
+function render() {
+  const used = loadUsed();
+  const hideUsed = document.getElementById("hideUsed").checked;
+  const hideExpired = document.getElementById("hideExpired").checked;
+
+  const activeCoupons = COUPONS.filter(c => !isDeleted(c.code));
+  const deletedCount = COUPONS.length - activeCoupons.length;
+
+  const restoreBtn = document.getElementById("restoreAllBtn");
+  if (deletedCount > 0) {
+    restoreBtn.style.display = "inline-block";
+    restoreBtn.textContent = fmt("restore", { n: deletedCount });
+  } else {
+    restoreBtn.style.display = "none";
+  }
+
+  const filtered = activeCoupons.filter(c => {
+    if (hideUsed && used[c.code]) return false;
+    if (hideExpired && isExpired(c)) return false;
+    return true;
+  });
+
+  filtered.sort((a, b) => Number(isExpired(a)) - Number(isExpired(b)));
+  document.getElementById("shown-count").textContent = fmt("shownCount", { n: filtered.length });
+
+  const listEl = document.getElementById("list");
+  if (!filtered.length) {
+    listEl.innerHTML = `<div class="empty">${t("empty")}</div>`;
+    return;
+  }
+
+  listEl.innerHTML = filtered.map(c => {
+    const expired = isExpired(c);
+    const isUsed = !!used[c.code];
+    const safeCode = escapeHtml(c.code);
+
+    let expBadge = "";
+    if (expired) {
+      expBadge = `<span class="badge dead">${fmt("expiredWith", { x: escapeHtml(c.expiryLabel || c.expiresAt) })}</span>`;
+    } else {
+      const d = daysLeft(c.expiresAt);
+      if (d === 0) {
+        expBadge = `<span class="badge dday">${t("endsToday")}</span>`;
+      } else if (d !== null && d <= 5) {
+        expBadge = `<span class="badge dday">D-${d} (${escapeHtml(c.expiryLabel || t("expiryUnknown"))})</span>`;
+      } else {
+        expBadge = `<span class="badge exp">${escapeHtml(c.expiryLabel || t("expiryUnknown"))}</span>`;
+      }
+    }
+
+    const tapArea = `<a class="tap-zone" href="${escapeHtml(STORE_URL)}" target="_blank" rel="noopener" onclick="handleTapCode('${safeCode}', this)">
+          <span class="code-text">${safeCode}</span>
+          <span class="tap-hint">${expired ? t("tapOpenExpired") : t("tapOpen")}</span>
+        </a>`;
+
+    const rewardHtml = c.reward
+      ? `<div class="reward">🎁 ${escapeHtml(c.reward)}</div>`
+      : `<div class="reward unknown">${t("rewardUnknown")}</div>`;
+    const noteHtml = c.note ? `<div class="note">${escapeHtml(c.note)}</div>` : "";
+
+    return `
+      <div class="card ${isUsed ? "used" : ""} ${expired ? "expired" : ""}">
+        <div class="card-top">
+          <div class="badges">
+            <span class="badge web">${t("typeWeb")}</span>
+            ${expBadge}
+          </div>
+          <div class="card-actions">
+            <button type="button" class="mini-btn used-btn" onclick="toggleUsed('${safeCode}')">${isUsed ? t("usedBtn") : t("useBtn")}</button>
+            <button type="button" class="mini-btn del-btn" onclick="deleteCoupon('${safeCode}')">${t("deleteBtn")}</button>
+          </div>
+        </div>
+        ${tapArea}
+        ${rewardHtml}
+        ${noteHtml}
+      </div>
+    `;
+  }).join("");
+}
+
+async function init() {
+  applyI18n();
+  document.getElementById("store-bottom-link").href = STORE_URL;
+  try {
+    const res = await fetch(`./coupons.json?v=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) throw new Error("fetch failed");
+    const data = await res.json();
+    COUPONS = Array.isArray(data.coupons) ? data.coupons : [];
+    STORE_URL = normalizeStoreUrl(data.storeUrl || STORE_BASE_URL);
+    lastUpdated = data.updatedAt || "";
+  } catch (e) {
+    loadFailed = true;
+  }
+  dataReady = true;
+  document.getElementById("store-bottom-link").href = STORE_URL;
+  updateSubtitle();
+  render();
+}
+
+init();
+</script>
+</body>
+</html>

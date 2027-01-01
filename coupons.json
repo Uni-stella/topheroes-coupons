@@ -1,0 +1,246 @@
+{
+  "updatedAt": "2027-01-01 17:47 KST",
+  "storeUrl": "https://store.topheroes.com/",
+  "coupons": [
+    {
+      "code": "GB98C031A3C8",
+      "type": "web",
+      "expiresAt": "2027-01-15",
+      "expiryLabel": "~2027.01.15 (KST)",
+      "reward": "",
+      "note": "1/1 신규 확인(쿠폰닷컴·네이버 게임 라운지 8648415·QuackFacts·UCNGame·ryuwritescode) · 보상 미공개 · 공식 스토어(안 되면 인게임 시도)"
+    },
+    {
+      "code": "GB4F76E14FC",
+      "type": "web",
+      "expiresAt": "2027-01-02",
+      "expiryLabel": "~2027.01.02 (KST)",
+      "reward": "",
+      "note": "1/1 신규 확인(쿠폰닷컴·네이버 게임 라운지 8648405·QuackFacts) · 보상 미공개 · 공식 스토어(안 되면 인게임 시도)"
+    },
+    {
+      "code": "GB8CC25575C",
+      "type": "web",
+      "expiresAt": "2027-01-01",
+      "expiryLabel": "~2027.01.01 (KST)",
+      "reward": "",
+      "note": "12/31 신규 확인(쿠폰닷컴 12/31 11:22 갱신·네이버 게임 라운지) · 보상 미공개 · 공식 스토어(안 되면 인게임 시도)"
+    },
+    {
+      "code": "GBE90A69A5A2",
+      "type": "web",
+      "expiresAt": "2026-12-31",
+      "expiryLabel": "~2026.12.31",
+      "reward": "",
+      "note": "12/30 신규 확인(쿠폰닷컴 12/30 14:52 갱신·게임토리) · 보상 미공개 · 공식 스토어(안 되면 인게임 시도)"
+    },
+    {
+      "code": "GB11F56EE7",
+      "type": "web",
+      "expiresAt": "2026-12-30",
+      "expiryLabel": "2026.12.30 만료",
+      "reward": "",
+      "note": "기간 종료 (12/31 쿠폰닷컴 종료 목록 확인)"
+    },
+    {
+      "code": "GB87ECA7E10",
+      "type": "web",
+      "expiresAt": "2026-12-29",
+      "expiryLabel": "~2026.12.29",
+      "reward": "",
+      "note": "12/28 신규 확인(쿠폰닷컴·loot.hk·MEmu·ryuwritescode) · 보상 미공개 · 공식 스토어(안 되면 인게임 시도)"
+    },
+    {
+      "code": "GBDBF6CAE99",
+      "type": "web",
+      "expiresAt": "2026-12-28",
+      "expiryLabel": "~2026.12.28",
+      "reward": "",
+      "note": "12/27 밤 신규 확인(쿠폰닷컴·loot.hk·MEmu·gameuxnews) · 보상 미공개 · 공식 스토어(안 되면 인게임 시도)"
+    },
+    {
+      "code": "GB031442F22",
+      "type": "web",
+      "expiresAt": "2027-01-02",
+      "expiryLabel": "~2027.01.02",
+      "reward": "마법의 실 ×40 · SSR 자원 선택 보물상자 ×10 · 가속(30분) ×5",
+      "note": "12/26 밤 신규 확인 · 12/28 game8 보상 확인 · 공식 스토어(안 되면 인게임 시도)"
+    },
+    {
+      "code": "GBB927F327BE",
+      "type": "web",
+      "expiresAt": "2026-12-27",
+      "expiryLabel": "~2026.12.27",
+      "reward": "",
+      "note": "12/26 신규 확인(쿠폰닷컴·게임토리·쿠폰몽 주말 쿠폰) · 보상 미공개 · 공식 스토어(안 되면 인게임 시도)"
+    },
+    {
+      "code": "GB05AD66DD34",
+      "type": "web",
+      "expiresAt": "2026-12-26",
+      "expiryLabel": "~2026.12.26",
+      "reward": "",
+      "note": "12/25 신규 확인(gcouponplay·쿠폰몽 오늘의 선물 코드) · 보상 미공개 · 공식 스토어(안 되면 인게임 시도)"
+    },
+    {
+      "code": "GB9577DE8E",
+      "type": "web",
+      "expiresAt": "2026-12-26",
+      "expiryLabel": "~2026.12.26",
+      "reward": "은 보물상자 ×10 · 행군 속도 +50% ×7 · 가속(30분) ×5",
+      "note": "12/19 신규 등록 · 12/21 보상 확인 · 공식 스토어(안 되면 인게임 시도)"
+    },
+    {
+      "code": "TH1000SERVERGB",
+      "type": "web",
+      "expiresAt": "2026-12-31",
+      "expiryLabel": "~2026.12.31",
+      "reward": "SSR 고기 레벨 보물상자 ×10 · 행군 속도 +50% ×1 · 가속(30분) ×5",
+      "note": "12/14~15 신규 등록 · 1000서버 기념"
+    },
+    {
+      "code": "FB300KGB",
+      "type": "web",
+      "expiresAt": "2026-12-31",
+      "expiryLabel": "~2026.12.31",
+      "reward": "영웅 모집권 ×10 · SSR 고기 레벨 보물상자 ×3 · 가속(30분) ×10",
+      "note": "페이스북 팔로워 30만 기념"
+    },
+    {
+      "code": "LandofStrife",
+      "type": "web",
+      "expiresAt": "2026-12-31",
+      "expiryLabel": "~2026.12.31",
+      "reward": "SSR 자원 선택 보물상자 ×5 · 영웅 모집권 ×5 · 은 보물상자 ×10",
+      "note": "스토어 교환용 (안 되면 인게임에서도 시도)"
+    },
+    {
+      "code": "JINGLEBELLS",
+      "type": "web",
+      "expiresAt": "",
+      "expiryLabel": "만료일 미공개",
+      "reward": "",
+      "note": "12/25 등록 확인(쿠폰몽 숨은 크리스마스 코드) · 보상 미공개 · 공식 스토어(안 되면 인게임 시도)"
+    },
+    {
+      "code": "NaverPay",
+      "type": "web",
+      "expiresAt": "2027-01-02",
+      "expiryLabel": "~2027.01.02 (KST)",
+      "reward": "",
+      "note": "12/23 신규 확인(쿠폰닷컴·네이버 게임 라운지) · 보상 미공개 · 공식 스토어(안 되면 인게임 시도)"
+    },
+    {
+      "code": "DANA1223",
+      "type": "web",
+      "expiresAt": "2027-01-05",
+      "expiryLabel": "~2027.01.05 (WIB 23:59)",
+      "reward": "",
+      "note": "12/23 신규 확인(loot.hk·MEmu) · 한국시간 1/6 01:59 마감 · 공식 스토어(안 되면 인게임 시도)"
+    },
+    {
+      "code": "SANTAGIFT",
+      "type": "web",
+      "expiresAt": "2027-01-02",
+      "expiryLabel": "~2027.01.02",
+      "reward": "신화(UR) 영웅 만능 조각 ×1 · 황금 보물상자 ×3 · SSR 자원 선택 보물상자 ×10",
+      "note": "12/22 공식 X·12/23 game8 보상 확인 · 서버 10001~10976, 성 Lv.7↑ · 공식 스토어(안 되면 인게임 시도)"
+    },
+    {
+      "code": "TNGeWallet",
+      "type": "web",
+      "expiresAt": "2027-01-03",
+      "expiryLabel": "~2027.01.03 (UTC+8 23:59)",
+      "reward": "",
+      "note": "12/22 신규 확인 · 한국시간 1/4 00:59 마감 · 공식 스토어(안 되면 인게임 시도)"
+    },
+    {
+      "code": "topheroes2026",
+      "type": "web",
+      "expiresAt": "",
+      "expiryLabel": "만료일 미공개",
+      "reward": "",
+      "note": "12/22 신규 확인 · 연말/신년 코드 (보상 미공개) · 공식 스토어(안 되면 인게임 시도)"
+    },
+    {
+      "code": "THSensorTower2025",
+      "type": "web",
+      "expiresAt": "2026-12-31",
+      "expiryLabel": "~2026.12.31",
+      "reward": "영웅 모집권 ×10 · SSR 자원 선택 보물상자 ×5 · 가속(15분) ×10",
+      "note": "센서타워 2025 수상 기념 · 공식 스토어(안 되면 인게임 시도)"
+    },
+    {
+      "code": "NORUMORS",
+      "type": "web",
+      "expiresAt": "2026-12-31",
+      "expiryLabel": "~2026.12.31",
+      "reward": "영웅 모집권 ×2 · 다이아 ×200",
+      "note": "연말 만료 코드 · 공식 스토어(안 되면 인게임 시도)"
+    },
+    {
+      "code": "GB48B26AA6E",
+      "type": "web",
+      "expiresAt": "2026-12-25",
+      "expiryLabel": "2026.12.25 만료",
+      "reward": "겨울의 결정 ×1",
+      "note": "기간 종료 · 12/25 game8 보상 확인"
+    },
+    {
+      "code": "GB6091D85702",
+      "type": "web",
+      "expiresAt": "2026-12-21",
+      "expiryLabel": "2026.12.21 만료",
+      "reward": "",
+      "note": "기간 종료"
+    },
+    {
+      "code": "GB36AF82F3",
+      "type": "web",
+      "expiresAt": "2026-12-19",
+      "expiryLabel": "2026.12.19 만료",
+      "reward": "정련용 금속 ×3,000 · SSR 자원 선택 보물상자 ×15 · 가속(30분) ×5",
+      "note": "기간 종료"
+    },
+    {
+      "code": "GB8A376E536",
+      "type": "web",
+      "expiresAt": "2026-12-15",
+      "expiryLabel": "2026.12.15 만료",
+      "reward": "황금 보물상자 ×4 · Lv.2 룬 보물상자 ×8 · 가속(15분) ×10",
+      "note": "어제(12/15) 자정 만료"
+    },
+    {
+      "code": "GB0F3FE858F",
+      "type": "web",
+      "expiresAt": "2026-12-14",
+      "expiryLabel": "2026.12.14 만료",
+      "reward": "",
+      "note": "기간 종료"
+    },
+    {
+      "code": "GB985F9B8C",
+      "type": "web",
+      "expiresAt": "2026-12-12",
+      "expiryLabel": "2026.12.12 만료",
+      "reward": "",
+      "note": "기간 종료"
+    },
+    {
+      "code": "GB99166AEAB1",
+      "type": "web",
+      "expiresAt": "2026-12-07",
+      "expiryLabel": "2026.12.07 만료",
+      "reward": "1000서버 기념 아이템 (10001~10988 서버)",
+      "note": "기간 종료"
+    },
+    {
+      "code": "GB8E94A557E",
+      "type": "web",
+      "expiresAt": "2026-12-04",
+      "expiryLabel": "2026.12.04 만료",
+      "reward": "1000서버 3일차 쿠폰 보상",
+      "note": "기간 종료"
+    }
+  ]
+}
