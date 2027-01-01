@@ -540,6 +540,10 @@
   }
   .game-id-btn {
     flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
     border: 1px solid var(--line);
     background: rgba(255, 255, 255, 0.1);
     color: #e5ecff;
@@ -1022,9 +1026,9 @@
           <div class="game-id-row">
             <input type="text" id="gameIdInput" class="game-id-input" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40" enterkeyhint="done" placeholder="게임 ID 입력" aria-label="내 게임 ID" data-i18n-placeholder="gameIdPlaceholder" data-i18n-aria-label="gameIdInputAria" />
             <button type="button" class="game-id-btn" id="gameIdSaveBtn" onclick="saveGameId()" data-i18n="gameIdSave">저장</button>
-            <button type="button" class="game-id-btn primary" id="gameIdCopyBtn" onclick="copyGameId()" data-i18n="gameIdCopy">ID 복사</button>
+            <a class="game-id-btn primary" id="gameIdCopyBtn" href="https://store.topheroes.com/" target="_blank" rel="noopener noreferrer" onclick="copyGameIdAndOpen(event, this)" data-i18n="gameIdCopy">ID 복사</a>
           </div>
-          <p class="game-id-note" data-i18n="gameIdNote">내 기기에만 저장돼요 (외부·깃허브 전송 없음)</p>
+          <p class="game-id-note" data-i18n="gameIdNote">내 기기에만 저장돼요 (외부 전송 없음)</p>
         </div>
         <ul class="use-tip-list">
           <li class="tip-mobile-only" data-i18n-html="tipBar"><strong>🌐 웹쿠폰 전용:</strong> 코드 박스를 한 번 탭하면 <strong>자동 복사 + 공식 스토어 열기</strong>가 돼요.</li>
@@ -1157,10 +1161,11 @@ const I18N = {
     gameIdInputAria: "내 게임 ID",
     gameIdSave: "저장",
     gameIdCopy: "ID 복사",
-    gameIdNote: "내 기기에만 저장돼요 (외부·깃허브 전송 없음)",
+    gameIdNote: "내 기기에만 저장돼요 (외부 전송 없음)",
     gameIdSaved: "게임 ID 저장됨",
     gameIdCleared: "저장된 ID 삭제됨",
     gameIdCopied: "게임 ID 복사됨",
+    gameIdCopiedOpen: "게임 ID 복사됨 · 공식 스토어 열기",
     gameIdEmpty: "먼저 게임 ID를 입력해 주세요",
     gameIdCopyFail: "복사가 안 됐어요. ID를 길게 눌러 복사해 주세요",
     gameIdSaveFail: "저장하지 못했어요 (브라우저 저장소가 막혀 있어요)"
@@ -1208,6 +1213,7 @@ const I18N = {
     gameIdSaved: "Game ID saved",
     gameIdCleared: "Saved ID cleared",
     gameIdCopied: "Game ID copied",
+    gameIdCopiedOpen: "Game ID copied · Opening official store",
     gameIdEmpty: "Enter your game ID first",
     gameIdCopyFail: "Copy failed. Press and hold the ID to copy it",
     gameIdSaveFail: "Couldn't save (browser storage is blocked)"
@@ -1458,14 +1464,22 @@ function saveGameId() {
   showToast(t(val ? "gameIdSaved" : "gameIdCleared"));
 }
 
-function copyGameId() {
-  const el = document.getElementById("gameIdInput");
-  const val = el ? el.value.trim() : "";
-  if (!val) { showToast(t("gameIdEmpty")); return; }
+// ID 복사 버튼도 쿠폰 코드 탭과 같은 컨셉: 복사 + 공식 스토어 새 탭 열기.
+// <a target="_blank">라서 클릭 핸들러가 이동을 막지 않으면 팝업 차단에 걸리지 않고 열린다.
+// ID가 비어 있을 때만 기본 이동을 막고 토스트를 띄운다.
+function copyGameIdAndOpen(e, el) {
+  const input = document.getElementById("gameIdInput");
+  const val = input ? input.value.trim() : "";
+  if (!val) {
+    if (e) e.preventDefault();
+    showToast(t("gameIdEmpty"));
+    return;
+  }
+  if (el) el.href = STORE_URL;
   let p;
   try { p = copyText(val); }
-  catch (e) { p = Promise.resolve(false); }
-  Promise.resolve(p).then(ok => showToast(t(ok ? "gameIdCopied" : "gameIdCopyFail")));
+  catch (err) { p = Promise.resolve(false); }
+  Promise.resolve(p).then(ok => showToast(t(ok ? "gameIdCopiedOpen" : "gameIdCopyFail")));
 }
 
 function isDeleted(code) {
@@ -1601,6 +1615,8 @@ async function init() {
   syncViewMode();
   applyI18n();
   loadGameIdInput();
+  const copyBtnEarly = document.getElementById("gameIdCopyBtn");
+  if (copyBtnEarly) copyBtnEarly.href = STORE_URL;
   const gidInput = document.getElementById("gameIdInput");
   if (gidInput) {
     gidInput.addEventListener("keydown", function (e) {
@@ -1620,6 +1636,8 @@ async function init() {
     const data = await res.json();
     COUPONS = Array.isArray(data.coupons) ? data.coupons : [];
     STORE_URL = normalizeStoreUrl(data.storeUrl || STORE_BASE_URL);
+    const copyBtn = document.getElementById("gameIdCopyBtn");
+    if (copyBtn) copyBtn.href = STORE_URL;
     lastUpdated = data.updatedAt || "";
   } catch (e) {
     loadFailed = true;
