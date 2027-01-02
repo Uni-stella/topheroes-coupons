@@ -1,7 +1,19 @@
 {
-  "updatedAt": "2027-01-01 20:14 KST",
+  "updatedAt": "2027-01-02 13:09 KST",
   "storeUrl": "https://store.topheroes.com/",
   "coupons": [
+    {
+      "code": "GB928846B56",
+      "type": "web",
+      "expiresAt": "2027-01-03",
+      "expiryLabel": "~2027.01.03 (KST)"
+    },
+    {
+      "code": "GB6071C862",
+      "type": "web",
+      "expiresAt": "",
+      "expiryLabel": "만료일 미공개"
+    },
     {
       "code": "GB98C031A3C8",
       "type": "web",
