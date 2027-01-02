@@ -1040,7 +1040,7 @@
 
     <div class="sticky-nav">
       <div class="controls">
-        <span id="shown-count">표시 중 0개</span>
+        <span id="shown-count"></span>
         <div class="toggles">
           <label class="toggle-lbl">
             <input type="checkbox" id="hideExpired" checked onchange="render()" />
@@ -1428,6 +1428,7 @@ function applyI18n() {
   });
   updateViewModeBtn();
   updateSubtitle();
+  if (!dataReady) document.getElementById("shown-count").textContent = fmt("shownCount", { n: 0 });
 }
 
 function setLang(lang) {
