@@ -1013,6 +1013,65 @@
     html.force-mobile .sheet { background: rgba(18,26,48,0.95); }
   }
 
+  /* Foreign-language dropdown: anchored under the existing KR / language toggle. */
+  .lang-toggle { position: relative; }
+  .lang-menu {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+    width: 168px;
+    max-width: calc(100vw - 28px);
+    z-index: 50;
+    padding: 4px;
+    color: var(--ink);
+    background: #222c43;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 12px;
+    box-shadow: var(--glass-shadow);
+  }
+  .lang-menu[hidden] { display: none; }
+  .lang-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 40px;
+    padding: 7px 9px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 13px;
+    text-align: left;
+    cursor: pointer;
+  }
+  .lang-option:hover, .lang-option:focus-visible, .lang-option[aria-pressed="true"] {
+    background: #384563;
+  }
+  .lang-option .lang-code { font-weight: 800; color: #b9c8e7; }
+  .lang-option .lang-check { margin-left: auto; visibility: hidden; color: #9ec5ff; }
+  .lang-option[aria-pressed="true"] .lang-check { visibility: visible; }
+  .lang-btn:focus-visible, .lang-option:focus-visible { outline: 2px solid var(--web); outline-offset: 1px; }
+  /* Keep the menu above the coupon sheet in both view modes. */
+  html.force-desktop .header { position: relative; z-index: 21; }
+  /* Allow translated labels to wrap instead of clipping at narrow viewport widths. */
+  .title-row { max-width: 100%; }
+  .title { white-space: normal; overflow-wrap: anywhere; }
+  .card-top { flex-wrap: wrap; }
+  .card-actions { margin-left: auto; }
+  .badge { white-space: normal; overflow-wrap: anywhere; }
+  .tap-hint { max-width: 60%; white-space: normal; overflow-wrap: anywhere; text-align: center; }
+  .code-text { min-width: 0; }
+  .use-tip-list code { white-space: normal; overflow-wrap: anywhere; }
+  .bottom-disclaimer { overflow-wrap: anywhere; }
+  @media (max-width: 359px) {
+    html.force-mobile .title { font-size: 17px; }
+    .tap-zone { padding-left: 10px; padding-right: 10px; gap: 6px; }
+  }
+  /* Keep the last card clear of the translated disclaimer's actual height. */
+  html.force-mobile .list { padding-bottom: calc(var(--bar-h, 64px) + 8px); }
+
 </style>
 </head>
 <body>
@@ -1025,9 +1084,14 @@
           <h1 class="title" data-i18n="title">🎮 탑히어로즈 쿠폰</h1>
           <a class="store-pill" id="store-badge-link" href="https://store.topheroes.com/" target="_blank" rel="noopener" data-i18n="storeBadge" data-i18n-title="storeBadgeTitle">공식 스토어 ↗</a>
         </div>
-        <div class="lang-toggle" role="group" aria-label="Language">
-          <button type="button" class="lang-btn active" id="lang-ko" data-lang="ko" onclick="setLang('ko')" aria-pressed="true">KR</button>
-          <button type="button" class="lang-btn" id="lang-en" data-lang="en" onclick="setLang('en')" aria-pressed="false">EN</button>
+        <div class="lang-toggle" id="lang-toggle" role="group" aria-label="Language" data-i18n-aria-label="languageMenu">
+          <button type="button" class="lang-btn active" id="lang-ko" onclick="setLang('ko')" aria-pressed="true" lang="ko" aria-label="한국어">KR</button>
+          <button type="button" class="lang-btn" id="lang-en" onclick="toggleLanguageMenu()" aria-expanded="false" aria-controls="lang-menu" data-i18n-aria-label="languageMenu">EN ▾</button>
+          <div class="lang-menu" id="lang-menu" role="group" data-i18n-aria-label="languageMenu" hidden>
+            <button type="button" class="lang-option" data-lang="en" onclick="chooseForeignLanguage('en')" lang="en" aria-pressed="false"><span class="lang-code">EN</span><span>English</span><span class="lang-check" aria-hidden="true">✓</span></button>
+            <button type="button" class="lang-option" data-lang="ja" onclick="chooseForeignLanguage('ja')" lang="ja" aria-pressed="false"><span class="lang-code">JP</span><span>日本語</span><span class="lang-check" aria-hidden="true">✓</span></button>
+            <button type="button" class="lang-option" data-lang="vi" onclick="chooseForeignLanguage('vi')" lang="vi" aria-pressed="false"><span class="lang-code">VN</span><span>Tiếng Việt</span><span class="lang-check" aria-hidden="true">✓</span></button>
+          </div>
         </div>
       </div>
       <p class="subtitle" id="updated-at">불러오는 중...</p>
@@ -1094,6 +1158,8 @@ const STORE_BASE_URL = "https://store.topheroes.com/";
 const STORAGE_KEY = "topheroes_used_codes_v1";
 const DEL_PREFIX = "th_del_";
 const LANG_KEY = "th_lang";
+const FOREIGN_LANG_KEY = "th_foreign_lang";
+const FOREIGN_CODES = { en: "EN", ja: "JP", vi: "VN" };
 const BG_KEY = "th_bg_idx";
 const VIEW_KEY = "th_view_mode"; // "mobile" | "desktop" (미저장 = 뷰포트 자동)
 const GAME_ID_KEY = "th_game_id"; // 내 게임 ID (기기 localStorage 전용, 외부 전송 없음)
@@ -1208,7 +1274,10 @@ const I18N = {
     gameIdCopiedOpen: "게임 ID 복사됨 · 공식 스토어 열기",
     gameIdEmpty: "먼저 게임 ID를 입력해 주세요",
     gameIdCopyFail: "복사가 안 됐어요. ID를 길게 눌러 복사해 주세요",
-    gameIdSaveFail: "저장하지 못했어요 (브라우저 저장소가 막혀 있어요)"
+    gameIdSaveFail: "저장하지 못했어요 (브라우저 저장소가 막혀 있어요)",
+    languageMenu: "언어 선택",
+    expiredLabel: "기간 종료",
+    daysRemaining: "D-{n}"
   },
   en: {
     pageTitle: "Top Heroes Coupons",
@@ -1255,11 +1324,115 @@ const I18N = {
     gameIdCopiedOpen: "Game ID copied · Opening official store",
     gameIdEmpty: "Enter your game ID first",
     gameIdCopyFail: "Copy failed. Press and hold the ID to copy it",
-    gameIdSaveFail: "Couldn't save (browser storage is blocked)"
+    gameIdSaveFail: "Couldn't save (browser storage is blocked)",
+    languageMenu: "Choose language",
+    expiredLabel: "Expired",
+    daysRemaining: "D-{n}"
+  },
+  ja: {
+    pageTitle: "トップヒーローズ クーポン",
+    title: "🎮 トップヒーローズ クーポン",
+    storeBadge: "公式ストア ↗",
+    storeBadgeTitle: "トップヒーローズの公式ストアを開く（新しいタブ）",
+    loading: "読み込み中...",
+    checking: "確認中",
+    updatedAt: "更新: {date} · コードをタップしてコピー",
+    loadError: "クーポンデータを読み込めませんでした。",
+    tipBar: "<strong>🌐 Webクーポン専用:</strong> コード欄をタップすると、<strong>コピーして公式ストアを開きます。</strong>",
+    hideExpired: "期限切れを非表示",
+    hideUsed: "使用済みを非表示",
+    restore: "復元 ({n})",
+    shownCount: "{n}件表示中",
+    empty: "表示できるクーポンがありません。上のフィルターを解除してみてください。",
+    typeWeb: "🌐 Web",
+    expiredWith: "期限切れ ({x})",
+    endsToday: "本日まで",
+    expiryUnknown: "有効期限不明",
+    tapOpenExpired: "期限切れ · 開く →",
+    tapOpen: "タップ · コピー＋ストア →",
+    useBtn: "使用",
+    usedBtn: "使用済み ✓",
+    deleteBtn: "削除",
+    toastWeb: "{code} をコピーしました · 公式ストアを開きます",
+    toastWebFail: "{code} · コピーできませんでした。コードを長押ししてコピーしてください",
+    unofficialNotice: "当サイトはファンが運営する非公式のクーポン情報共有サイトであり、ゲーム運営会社とは関係ありません。",
+    useTipLabel: "💡 利用ガイド",
+    viewDesktop: "PC表示",
+    viewMobile: "モバイル表示",
+    viewToDesktop: "PC表示に切り替え",
+    viewToMobile: "モバイル表示に切り替え",
+    useTip1: "<strong>Webで引き換えできない場合:</strong> ゲーム内の <code>[プロフィール → 設定 → ギフトコード]</code> で直接入力してください。",
+    useTip2: "<strong>使用済み・削除の状態は個別に保存されます:</strong> お使いの端末（ブラウザの <code>localStorage</code>）にのみ保存されるため、他の利用者には影響しません。",
+    useTip3: "使用済みの記録を保持するには、同じブラウザで引き続きアクセスしてください。",
+    gameIdPlaceholder: "ゲームIDを入力",
+    gameIdInputAria: "自分のゲームID",
+    gameIdSave: "保存",
+    gameIdCopy: "コピー＋ストア →",
+    gameIdNote: "この端末にのみ保存されます（外部送信なし）",
+    gameIdSaved: "ゲームIDを保存しました",
+    gameIdCleared: "保存したIDを削除しました",
+    gameIdCopiedOpen: "ゲームIDをコピーしました · 公式ストアを開きます",
+    gameIdEmpty: "先にゲームIDを入力してください",
+    gameIdCopyFail: "コピーできませんでした。IDを長押ししてコピーしてください",
+    gameIdSaveFail: "保存できませんでした（ブラウザのストレージが無効です）",
+    languageMenu: "言語を選択",
+    expiredLabel: "期限切れ",
+    daysRemaining: "あと{n}日"
+  },
+  vi: {
+    pageTitle: "Mã quà tặng Top Heroes",
+    title: "🎮 Mã quà tặng Top Heroes",
+    storeBadge: "Cửa hàng ↗",
+    storeBadgeTitle: "Mở cửa hàng chính thức của Top Heroes (tab mới)",
+    loading: "Đang tải...",
+    checking: "Đang kiểm tra",
+    updatedAt: "Cập nhật: {date} · Chạm để sao chép mã",
+    loadError: "Không thể tải dữ liệu mã quà tặng.",
+    tipBar: "<strong>🌐 Chỉ dành cho mã web:</strong> Chạm vào ô mã để <strong>sao chép và mở cửa hàng chính thức.</strong>",
+    hideExpired: "Ẩn mã hết hạn",
+    hideUsed: "Ẩn mã đã dùng",
+    restore: "Khôi phục ({n})",
+    shownCount: "Hiển thị {n} mã",
+    empty: "Không có mã nào để hiển thị. Hãy thử bỏ chọn các bộ lọc phía trên.",
+    typeWeb: "🌐 Web",
+    expiredWith: "Hết hạn ({x})",
+    endsToday: "Hết hạn hôm nay",
+    expiryUnknown: "Chưa rõ hạn dùng",
+    tapOpenExpired: "Hết hạn · Mở →",
+    tapOpen: "Sao chép + cửa hàng →",
+    useBtn: "Dùng",
+    usedBtn: "Đã dùng ✓",
+    deleteBtn: "Xóa",
+    toastWeb: "Đã sao chép {code} · Đang mở cửa hàng chính thức",
+    toastWebFail: "{code} · Sao chép thất bại. Hãy nhấn giữ mã để sao chép",
+    unofficialNotice: "Đây là trang chia sẻ mã quà tặng không chính thức do người hâm mộ vận hành, không liên kết với nhà phát triển trò chơi.",
+    useTipLabel: "💡 Hướng dẫn",
+    viewDesktop: "Máy tính",
+    viewMobile: "Điện thoại",
+    viewToDesktop: "Chuyển sang chế độ máy tính",
+    viewToMobile: "Chuyển sang chế độ điện thoại",
+    useTip1: "<strong>Nếu không đổi mã được trên web:</strong> Hãy nhập mã trực tiếp trong trò chơi tại <code>[Hồ sơ → Cài đặt → Mã quà tặng]</code>.",
+    useTip2: "<strong>Trạng thái đã dùng/xóa được lưu riêng:</strong> Chỉ lưu trên thiết bị của bạn (trong <code>localStorage</code> của trình duyệt), không ảnh hưởng đến người khác.",
+    useTip3: "Hãy tiếp tục sử dụng cùng trình duyệt để giữ lại các mã đã đánh dấu sử dụng.",
+    gameIdPlaceholder: "Nhập ID game",
+    gameIdInputAria: "ID game của tôi",
+    gameIdSave: "Lưu",
+    gameIdCopy: "Sao chép + cửa hàng →",
+    gameIdNote: "Chỉ lưu trên thiết bị này (không gửi ra ngoài)",
+    gameIdSaved: "Đã lưu ID game",
+    gameIdCleared: "Đã xóa ID đã lưu",
+    gameIdCopiedOpen: "Đã sao chép ID game · Đang mở cửa hàng chính thức",
+    gameIdEmpty: "Hãy nhập ID game trước",
+    gameIdCopyFail: "Sao chép thất bại. Hãy nhấn giữ ID để sao chép",
+    gameIdSaveFail: "Không thể lưu (bộ nhớ trình duyệt bị chặn)",
+    languageMenu: "Chọn ngôn ngữ",
+    expiredLabel: "Hết hạn",
+    daysRemaining: "Còn {n} ngày"
   }
 };
 
 let LANG = detectLang();
+let LAST_FOREIGN = LANG === "ko" ? readForeignLanguage() : LANG;
 let STORE_URL = STORE_BASE_URL;
 let COUPONS = [];
 let toastTimer = null;
@@ -1277,13 +1450,56 @@ function fmt(key, vars) {
   return s;
 }
 
+function isSupportedLang(lang) {
+  return Object.prototype.hasOwnProperty.call(I18N, lang);
+}
+function isForeignLang(lang) {
+  return Object.prototype.hasOwnProperty.call(FOREIGN_CODES, lang);
+}
 function detectLang() {
   try {
     const saved = localStorage.getItem(LANG_KEY);
-    if (saved === "ko" || saved === "en") return saved;
+    if (isSupportedLang(saved)) return saved;
   } catch (e) {}
-  const nav = String(navigator.language || "").toLowerCase();
-  return nav.indexOf("ko") === 0 ? "ko" : "en";
+  const nav = String(navigator.language || "").toLowerCase().split("-")[0];
+  return isSupportedLang(nav) ? nav : "en";
+}
+function readForeignLanguage() {
+  try {
+    const saved = localStorage.getItem(FOREIGN_LANG_KEY);
+    if (isForeignLang(saved)) return saved;
+  } catch (e) {}
+  return "en";
+}
+function setLanguageMenu(open, restoreFocus) {
+  const menu = document.getElementById("lang-menu");
+  const trigger = document.getElementById("lang-en");
+  menu.hidden = !open;
+  trigger.setAttribute("aria-expanded", String(open));
+  if (!open && restoreFocus) trigger.focus();
+}
+function toggleLanguageMenu() {
+  const menu = document.getElementById("lang-menu");
+  setLanguageMenu(menu.hidden, false);
+}
+function chooseForeignLanguage(lang) {
+  setLang(lang);
+  document.getElementById("lang-en").focus();
+}
+function initLanguageMenu() {
+  const group = document.getElementById("lang-toggle");
+  document.addEventListener("click", e => {
+    if (!group.contains(e.target)) setLanguageMenu(false, false);
+  });
+  group.addEventListener("keydown", e => {
+    if (e.key === "Escape" && !document.getElementById("lang-menu").hidden) {
+      e.preventDefault();
+      setLanguageMenu(false, true);
+    }
+  });
+  group.addEventListener("focusout", e => {
+    if (e.relatedTarget && !group.contains(e.relatedTarget)) setLanguageMenu(false, false);
+  });
 }
 
 /* ---------- 화면 모드(데스크톱 ↔ 모바일) 전환 ----------
@@ -1421,10 +1637,15 @@ function applyI18n() {
   document.querySelectorAll("[data-i18n-aria-label]").forEach(el => {
     el.setAttribute("aria-label", t(el.getAttribute("data-i18n-aria-label")));
   });
-  document.querySelectorAll(".lang-btn").forEach(btn => {
-    const active = btn.getAttribute("data-lang") === LANG;
-    btn.classList.toggle("active", active);
-    btn.setAttribute("aria-pressed", active ? "true" : "false");
+  const korean = document.getElementById("lang-ko");
+  const foreign = document.getElementById("lang-en");
+  korean.classList.toggle("active", LANG === "ko");
+  korean.setAttribute("aria-pressed", String(LANG === "ko"));
+  foreign.classList.toggle("active", LANG !== "ko");
+  foreign.textContent = FOREIGN_CODES[LAST_FOREIGN] + " ▾";
+  foreign.setAttribute("aria-label", t("languageMenu") + " (" + FOREIGN_CODES[LAST_FOREIGN] + ")");
+  document.querySelectorAll(".lang-option").forEach(btn => {
+    btn.setAttribute("aria-pressed", String(btn.getAttribute("data-lang") === LANG));
   });
   updateViewModeBtn();
   updateSubtitle();
@@ -1432,11 +1653,17 @@ function applyI18n() {
 }
 
 function setLang(lang) {
-  if (lang !== "ko" && lang !== "en") return;
+  if (!isSupportedLang(lang)) return;
   LANG = lang;
-  try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
+  if (isForeignLang(lang)) LAST_FOREIGN = lang;
+  try {
+    localStorage.setItem(LANG_KEY, lang);
+    localStorage.setItem(FOREIGN_LANG_KEY, LAST_FOREIGN);
+  } catch (e) {}
+  setLanguageMenu(false, false);
   applyI18n();
   if (dataReady) render();
+  updateBottomBarHeight();
 }
 
 function escapeHtml(str) {
@@ -1622,7 +1849,7 @@ function formatExpiryLabel(raw) {
   return s
     .replace(/만료일 미공개/g, t("expiryUnknown"))
     .replace(/오늘 마감/g, t("endsToday"))
-    .replace(/기간 종료/g, "Expired");
+    .replace(/기간 종료/g, t("expiredLabel"));
 }
 
 function render() {
@@ -1669,7 +1896,7 @@ function render() {
       if (d === 0) {
         expBadge = `<span class="badge dday">${t("endsToday")}</span>`;
       } else if (d !== null && d <= 5) {
-        expBadge = `<span class="badge dday">D-${d} (${escapeHtml(formatExpiryLabel(c.expiryLabel))})</span>`;
+        expBadge = `<span class="badge dday">${fmt("daysRemaining", { n: d })} (${escapeHtml(formatExpiryLabel(c.expiryLabel))})</span>`;
       } else {
         expBadge = `<span class="badge exp">${escapeHtml(formatExpiryLabel(c.expiryLabel))}</span>`;
       }
@@ -1714,6 +1941,7 @@ function syncTipOpen() {
 async function init() {
   syncViewMode();
   applyI18n();
+  initLanguageMenu();
   loadGameIdInput();
   const useTipEl = document.getElementById("use-tip");
   if (useTipEl) useTipEl.addEventListener("toggle", syncTipOpen);
